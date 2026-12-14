@@ -140,7 +140,7 @@
 </main>
 
 <script>
-const VERSION = "V9.2 · 2026-12-14";
+const VERSION = "V9.3 · 2026-12-14";
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3OZmtgUSIHdcVFOqGNyWQBwBYj0jfrDfL3ahhcIhAumBs53o9r8Ac_MToyT5mvCKfLt48J11zEvv2/pub?gid=2038140596&single=true&output=csv";
 const AUTO_REFRESH_MIN = 5;
 
@@ -225,8 +225,10 @@ function applyRows(m){
       제품명: name, 비고: note,
       soldOut, disc: note.includes("단종"),
       재고: soldOut?0:1, 공급가:num(c[5]), 카드가:num(c[6]), 등재가:num(c[7]),
-      pcode, dLink: String(c[10]||"").trim() || (pcode?"https://prod.danawa.com/info/?pcode="+encodeURIComponent(pcode):""),
-      ncat, nLink: String(c[12]||"").trim() || (ncat?"https://search.shopping.naver.com/catalog/"+encodeURIComponent(ncat):""),
+      pcode: pcode || ((String(c[10]||"").match(/pcode=(\d+)/i)||[])[1]||""),
+      dLink: String(c[10]||"").trim() || (pcode?"https://prod.danawa.com/info/?pcode="+encodeURIComponent(pcode):""),
+      ncat: ncat || ((String(c[12]||"").match(/catalog\/(\d+)/i)||[])[1]||""),
+      nLink: String(c[12]||"").trim() || (ncat?"https://search.shopping.naver.com/catalog/"+encodeURIComponent(ncat):""),
       등록일시: String(c[13]||"").trim()
     });
   }
