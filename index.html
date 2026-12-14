@@ -146,12 +146,12 @@
 
 <script>
 /* ════════════════ ▼▼ 설정 구역 (여기만 고치면 됩니다) ▼▼ ════════════════ */
-const VERSION = "V9.5 · 2026-12-14";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
+const VERSION = "V9.6 · 2026-12-14";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3OZmtgUSIHdcVFOqGNyWQBwBYj0jfrDfL3ahhcIhAumBs53o9r8Ac_MToyT5mvCKfLt48J11zEvv2/pub?gid=2038140596&single=true&output=csv";   // 구글 시트 게시 주소
 const AUTO_REFRESH_SEC = 60;                  // 자동 확인 주기(초). 거래처가 화면을 열어 두면 이 간격으로 시트를 다시 확인합니다
 const COMPANY = "(주)베이스캠프씨엔엠";          // 왼쪽 위 회사명
 const FOOTER_LINES = ["업무 시간 : 09:30 ~ 18:00", "매장 전화 : 02-701-4447", "메신저 basecampcnm@nate.com"];   // 왼쪽 아래 안내문 (줄 추가/삭제 가능)
-// 비고란에 아래 단어가 하나라도 있으면 '판매중'이 아닌 상태로 표시됩니다. 없으면 재고가 0이어도 판매중입니다.
+// 시트 재고가 0일 때만 비고를 확인합니다. 비고에 아래 단어가 있으면 품절 계열로, 없으면 판매중으로 표시됩니다.
 const SOLD_KEYWORDS = ["품절","단종","재입고","신제품","출시예정","입고예정"];
 // 사이트에서 보여줄 열 (false 로 바꾸면 화면과 엑셀 모두에서 빠집니다)
 const SHOW = {공급가:true, 카드가:true, 등재가:true, 비고:true, 다나와:true, 네이버:true, 최종수정:true};
@@ -251,6 +251,23 @@ async function load(silent){
   }finally{ loading=false; }
 }
 
+// 재고 판정 (시트 재고란 원본 값 기준, 위에서부터 차례로 확인)
+//  1순위 판매중: 1 이상의 숫자 / y / o / 재고있음
+//  2순위 품절  : 품절 / 재고없음 / x / 공백 / 그 밖의 글씨(숫자 1 이상이 아닌 것)
+//  3순위 재고 0: 비고에 SOLD_KEYWORDS 단어가 있으면 품절(그 단어 표시), 없으면 판매중
+function judgeStock(raw,note){
+  const s=String(raw??"").trim(), low=s.toLowerCase().replace(/\s+/g,"");
+  const n=/^-?[\d,]+(\.\d+)?$/.test(s)?Number(s.replace(/,/g,"")):null;
+  if(n!==null && n>=1) return {soldOut:false,tag:""};
+  if(/^(y|o|ㅇ|○|◯)$/.test(low) || /재고있음|^있음$/.test(low)) return {soldOut:false,tag:""};
+  if(low===""||/^(x|×|✕|-)$/.test(low)||/품절|재고없음|^없음$/.test(low)) return {soldOut:true,tag:"품절"};
+  if(n===0){
+    const tag=SOLD_KEYWORDS.find(w=>w&&String(note).includes(w))||"";
+    return {soldOut:!!tag,tag};
+  }
+  return {soldOut:true,tag:"품절"};
+}
+
 function applyRows(m){
   const a1=String(m[0]?.[0]||"").trim();
   $("updated").textContent = a1 ? (a1.startsWith("최종 수정")?a1:"최종 수정: "+a1) : "최종 수정: 정보 없음";
@@ -263,15 +280,14 @@ function applyRows(m){
     const raw=String(c[1]||"").trim();
     const note=String(c[8]||"").trim();
     const pcode=String(c[9]||"").trim(), ncat=String(c[11]||"").trim();
-    // 재고 판정: 재고 수량이 0이어도(수입사 재고가 있을 수 있음) 비고에 SOLD_KEYWORDS 단어가 없으면 '판매중'
-    const tag=SOLD_KEYWORDS.find(w=>w&&note.includes(w))||"";
-    const soldOut=!!tag;
+    const sraw=String(c[4]??"").trim();
+    const {soldOut,tag}=judgeStock(sraw,note);
     items.push({
       id: r+"|"+name, order: items.length,
       카테고리: CAT_NAMES[raw.toUpperCase()]||CAT_NAMES[raw]||raw||"기타",
       제조사: String(c[2]||"").trim(),
       제품명: name, 비고: note,
-      soldOut, tag, disc: note.includes("단종"),
+      soldOut, tag, stockRaw:sraw, disc: note.includes("단종"),
       재고: soldOut?0:1, 공급가:num(c[5]), 카드가:num(c[6]), 등재가:num(c[7]),
       pcode: pcode || ((String(c[10]||"").match(/pcode=(\d+)/i)||[])[1]||""),
       dLink: String(c[10]||"").trim() || (pcode?"https://prod.danawa.com/info/?pcode="+encodeURIComponent(pcode):""),
@@ -358,7 +374,7 @@ function render(){
       <td>${esc(i.카테고리)}</td>
       <td>${esc(i.제조사)||dash}</td>
       <td class="name">${esc(i.제품명)}</td>
-      <td>${i.soldOut?`<span class="badge out">${esc(i.tag||"품절")}</span>`:'<span class="badge in">판매중</span>'}</td>
+      <td>${i.soldOut?`<span class="badge out" title="시트 재고: ${esc(i.stockRaw||"(공백)")}">${esc(i.tag||"품절")}</span>`:`<span class="badge in" title="시트 재고: ${esc(i.stockRaw)}">판매중</span>`}</td>
       <td class="h-공급가">${won(i.공급가)}</td>
       <td class="h-카드가"><b>${won(i.카드가)}</b></td>
       <td class="h-등재가">${won(i.등재가)}</td>
