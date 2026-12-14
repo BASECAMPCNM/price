@@ -140,7 +140,7 @@
 </main>
 
 <script>
-const VERSION = "V9 · 2026-12-11";
+const VERSION = "V9.2 · 2026-12-14";
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3OZmtgUSIHdcVFOqGNyWQBwBYj0jfrDfL3ahhcIhAumBs53o9r8Ac_MToyT5mvCKfLt48J11zEvv2/pub?gid=2038140596&single=true&output=csv";
 const AUTO_REFRESH_MIN = 5;
 
@@ -207,23 +207,27 @@ function applyRows(m){
   for(let r=2;r<m.length;r++){
     const c=m[r]||[];
     if(String(c[0]||"").trim().toUpperCase()!=="Y") continue;
-    const name=String(c[4]||"").trim()||String(c[3]||"").trim();
+    const name=String(c[3]||"").trim();
     if(!name) continue;
     const raw=String(c[1]||"").trim();
-    const note=String(c[9]||"").trim();
-    const stock=num(c[5]);
-    const pcode=String(c[10]||"").trim(), ncat=String(c[12]||"").trim();
-    const soldOut = !(stock!==null && stock>=1) || note.includes("품절");
+    const note=String(c[8]||"").trim();
+    const stock=num(c[4]);
+    const pcode=String(c[9]||"").trim(), ncat=String(c[11]||"").trim();
+    // 재고 판정: 숫자 1 이상 / "재고 있음"·O → 판매중, 0·빈칸·"품절"·X·"재고 없음" → 품절
+    const sraw=String(c[4]||"").trim();
+    const soldTxt=/^$|^-$|^x$|^×$|품절|없/i.test(sraw);
+    const stockOk = soldTxt ? false : (/\d/.test(sraw) ? (stock!==null && stock>=1) : true);
+    const soldOut = !stockOk || note.includes("품절");
     items.push({
       id: r+"|"+name, order: items.length,
       카테고리: CAT_NAMES[raw.toUpperCase()]||CAT_NAMES[raw]||raw||"기타",
       제조사: String(c[2]||"").trim(),
       제품명: name, 비고: note,
       soldOut, disc: note.includes("단종"),
-      재고: soldOut?0:1, 공급가:num(c[6]), 카드가:num(c[7]), 등재가:num(c[8]),
-      pcode, dLink: String(c[11]||"").trim() || (pcode?"https://prod.danawa.com/info/?pcode="+encodeURIComponent(pcode):""),
-      ncat, nLink: String(c[13]||"").trim() || (ncat?"https://search.shopping.naver.com/catalog/"+encodeURIComponent(ncat):""),
-      등록일시: String(c[14]||"").trim()
+      재고: soldOut?0:1, 공급가:num(c[5]), 카드가:num(c[6]), 등재가:num(c[7]),
+      pcode, dLink: String(c[10]||"").trim() || (pcode?"https://prod.danawa.com/info/?pcode="+encodeURIComponent(pcode):""),
+      ncat, nLink: String(c[12]||"").trim() || (ncat?"https://search.shopping.naver.com/catalog/"+encodeURIComponent(ncat):""),
+      등록일시: String(c[13]||"").trim()
     });
   }
   const ids=new Set(items.map(i=>i.id));
