@@ -4,24 +4,26 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>(주)베이스캠프씨엔엠 - 거래처 단가표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-  :root{--sb:#e7f2ff;--sb2:#dcebff;--sbb:#c5ddf8;--hov:#d4e7fd;--blue:#2563eb;--bg:#f5f8fc;--bd:#d8e2ee;--tx:#1f2937}
+  :root{--sb:#e7f2ff;--sb2:#dcebff;--sbb:#c5ddf8;--hov:#d4e7fd;--blue:#2563eb;--bg:#f5f8fc;--bd:#d8e2ee;--tx:#111827}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"Malgun Gothic",-apple-system,sans-serif;background:var(--bg);color:var(--tx);display:flex;height:100vh;overflow:hidden}
+  body{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",-apple-system,sans-serif;font-weight:500;background:var(--bg);color:var(--tx);display:flex;height:100vh;overflow:hidden}
   .sidebar{width:240px;flex-shrink:0;background:var(--sb);border-right:1px solid var(--sbb);display:flex;flex-direction:column}
   .sidebar.collapsed{width:60px}
   .sb-top{background:var(--sb2);border-bottom:1px solid var(--sbb);padding:14px 12px;display:flex;justify-content:space-between;gap:8px}
   .co-name{font-weight:800;font-size:14.5px;color:#0f294a;white-space:nowrap}
-  .meta{font-size:11px;color:#3b5f8a;margin-top:4px}
+  .meta{font-size:11.5px;font-weight:500;color:#2c4f7c;margin-top:4px}
   .icon-btn{background:#fff;border:1px solid #b4d1f3;color:#1e40af;width:28px;height:28px;border-radius:6px;cursor:pointer;font-weight:700;flex-shrink:0}
   nav{flex:1;overflow-y:auto;padding:10px 8px;display:flex;flex-direction:column;gap:2px}
   .cat-btn,.sub-btn{width:100%;border:none;background:transparent;text-align:left;cursor:pointer;border-radius:6px;color:#1e3a5f;font-family:inherit}
-  .cat-btn{padding:9px 10px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .cat-btn{padding:9px 10px;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
   .cat-left{display:flex;align-items:center;gap:9px;min-width:0}
-  .cat-icon{width:18px;height:18px;color:#1d4ed8;flex-shrink:0;display:inline-flex}
+  .cat-icon{width:20px;height:20px;color:#1d4ed8;flex-shrink:0;display:inline-flex}
   .arrow{font-size:10px;color:#4b74a6}
-  .sub-btn{padding:6px 9px 6px 36px;font-size:12px;font-weight:600;color:#33557d}
+  .sub-btn{padding:6px 9px 6px 36px;font-size:12.5px;font-weight:700;color:#274a75}
   .sub-list{display:none;flex-direction:column;gap:2px;padding-bottom:4px}
   .grp.open .sub-list{display:flex}
   .cat-btn:hover,.sub-btn:hover{background:var(--hov)}
@@ -29,36 +31,36 @@
   .sub-btn.active{background:var(--blue);color:#fff}
   .sidebar.collapsed .co-info,.sidebar.collapsed .sb-foot,.sidebar.collapsed .cat-label,.sidebar.collapsed .arrow,.sidebar.collapsed .sub-list{display:none!important}
   .sidebar.collapsed .cat-btn{justify-content:center}
-  .sb-foot{background:var(--sb2);border-top:1px solid var(--sbb);padding:11px 13px;font-size:11px;line-height:1.55;color:#1e3a5f}
+  .sb-foot{background:var(--sb2);border-top:1px solid var(--sbb);padding:11px 13px;font-size:11.5px;font-weight:500;line-height:1.55;color:#1e3a5f}
   main{flex:1;min-width:0;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
   .toolbar{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:12.5px}
   .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-  .lbl{font-weight:700;color:#334155;min-width:64px}
-  select,input{border:1px solid var(--bd);border-radius:6px;padding:5px 9px;font-size:12.5px;background:#fff;color:var(--tx);font-family:inherit}
+  .lbl{font-weight:700;color:#1f2937;min-width:64px}
+  select,input{border:1px solid var(--bd);border-radius:6px;padding:5px 9px;font-size:13px;font-weight:500;background:#fff;color:var(--tx);font-family:inherit}
   #search{width:260px}
-  .btn{border:1px solid #bfdbfe;background:#fff;color:#1d4ed8;border-radius:6px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn{border:1px solid #bfdbfe;background:#fff;color:#1d4ed8;border-radius:6px;padding:5px 11px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
   .btn-excel{background:#15803d;border-color:#15803d;color:#fff}
-  .counts{grid-row:1/3;grid-column:2;text-align:right;font-size:12.5px;line-height:1.9;font-weight:700;color:#1d4ed8}
-  .counts .f{color:#64748b;font-weight:600}
+  .counts{grid-row:1/3;grid-column:2;text-align:right;font-size:13px;line-height:1.9;font-weight:800;color:#1d4ed8}
+  .counts .f{color:#475569;font-weight:700}
   .wrap{flex:1;min-height:0;background:#fff;border:1px solid var(--bd);border-radius:8px;overflow:auto}
-  table{border-collapse:collapse;font-size:13px;text-align:center;min-width:100%}
-  thead th{position:sticky;background:#f1f6fc;padding:6px 10px;font-weight:700;border-bottom:1px solid var(--bd);border-right:1px solid #e2e8f0;white-space:nowrap;z-index:1}
-  thead tr:first-child th{top:0}
-  thead tr:nth-child(2) th{top:31px;font-size:11.5px;color:#475569}
+  table{border-collapse:separate;border-spacing:0;font-size:13.5px;font-weight:500;text-align:center;min-width:100%}
+  thead th{position:sticky;background:#f1f6fc;padding:7px 10px;line-height:20px;font-weight:800;border-bottom:1px solid var(--bd);border-right:1px solid #e2e8f0;white-space:nowrap;z-index:1}
+  thead tr:first-child th{top:0;height:35px}
+  thead tr:nth-child(2) th{top:35px;height:27px;padding:3px 10px;line-height:20px;font-size:12px;font-weight:700;color:#334155;box-shadow:0 1px 0 var(--bd)}
   th.sort{cursor:pointer;user-select:none}
   th.sort:hover{background:#e2ecf9}
-  td{padding:6px 10px;border-bottom:1px solid #edf2f7;white-space:nowrap}
+  td{padding:7px 10px;border-bottom:1px solid #e5ebf3;white-space:nowrap}
   td.name{text-align:left}
   tbody tr:hover{background:#f8fbff}
-  tr.soldout td{color:#a3acb9;background:#f6f7f9}
+  tr.soldout td{color:#7f8998;background:#f3f4f6}
   tr.soldout a{color:#93a8d6}
   tr.disc td{text-decoration:line-through}
-  .badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:700}
+  .badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12.5px;font-weight:800}
   .in{background:#dcfce7;color:#15803d}
-  .out{background:#eceff3;color:#8a94a3}
-  .dash{color:#b6bec9}
-  a{color:#2563eb;font-weight:600}
-  .msg{padding:36px;color:#64748b;line-height:1.7;white-space:normal}
+  .out{background:#e5e8ed;color:#6b7686}
+  .dash{color:#a3acb9}
+  a{color:#1d4ed8;font-weight:700}
+  .msg{padding:36px;color:#475569;line-height:1.7;white-space:normal}
   .err{color:#dc2626}
 </style>
 </head>
@@ -130,7 +132,7 @@
           <th rowspan="2">비고</th>
           <th colspan="2">다나와</th>
           <th colspan="2">네이버</th>
-          <th rowspan="2" class="sort" data-k="등록일시">등록일시 <span></span></th>
+          <th rowspan="2" class="sort" data-k="최종수정">최종수정 <span></span></th>
         </tr>
         <tr><th>PCODE</th><th>링크</th><th>카탈로그</th><th>링크</th></tr>
       </thead>
@@ -140,12 +142,12 @@
 </main>
 
 <script>
-const VERSION = "V9.3 · 2026-12-14";
+const VERSION = "V9.4 · 2026-12-14";
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3OZmtgUSIHdcVFOqGNyWQBwBYj0jfrDfL3ahhcIhAumBs53o9r8Ac_MToyT5mvCKfLt48J11zEvv2/pub?gid=2038140596&single=true&output=csv";
 const AUTO_REFRESH_MIN = 5;
 
 // 시트 B열 약어 → 화면 이름 (목록에 없으면 시트에 쓴 이름 그대로 새 카테고리로 추가됨)
-const CAT_NAMES = {VGA:"그래픽카드(VGA)",그래픽카드:"그래픽카드(VGA)",MB:"메인보드(M/B)","M/B":"메인보드(M/B)",메인보드:"메인보드(M/B)",RAM:"메모리(RAM)",메모리:"메모리(RAM)",COOLER:"쿨러(COOLER/FAN)",FAN:"쿨러(COOLER/FAN)",쿨러:"쿨러(COOLER/FAN)",PSU:"파워(PSU)",파워:"파워(PSU)",CASE:"케이스(CASE)",케이스:"케이스(CASE)"};
+const CAT_NAMES = {VGA:"그래픽카드(VGA)",그래픽카드:"그래픽카드(VGA)",MB:"메인보드(M/B)","M/B":"메인보드(M/B)",메인보드:"메인보드(M/B)",RAM:"메모리(RAM)",메모리:"메모리(RAM)",COOLER:"쿨러(COOLER/FAN)",FAN:"쿨러(COOLER/FAN)",쿨러:"쿨러(COOLER/FAN)",PSU:"파워(PSU)",파워:"파워(PSU)",CASE:"케이스(CASE)",케이스:"케이스(CASE)",GEAR:"게이밍기어",게이밍:"게이밍기어",ETC:"기타",M2:"M.2",NVME:"M.2",LABEL:"라벨지",스티커용지:"라벨지"};
 const I=(p)=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICON={
   "그래픽카드(VGA)":I('<rect x="2" y="6" width="20" height="11" rx="2"/><circle cx="8.5" cy="11.5" r="2.7"/><circle cx="15.5" cy="11.5" r="2.7"/>'),
@@ -154,8 +156,37 @@ const ICON={
   "쿨러(COOLER/FAN)":I('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/>'),
   "파워(PSU)":I('<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="9.5" cy="12" r="4.2"/>'),
   "케이스(CASE)":I('<rect x="5" y="2.5" width="14" height="19" rx="2"/><line x1="9" y1="2.5" x2="9" y2="21.5"/>'),
+  "SSD":I('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h7M7 14h4"/><circle cx="17" cy="14" r="1"/>'),
+  "M.2":I('<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M5 10.5v3"/><rect x="9" y="10" width="4" height="4"/><rect x="15" y="10" width="4" height="4"/>'),
+  "게이밍기어":I('<path d="M6.5 8h11a4.5 4.5 0 0 1 4.5 4.5v1a3 3 0 0 1-5.3 1.9L15 13.5H9l-1.7 1.9A3 3 0 0 1 2 13.5v-1A4.5 4.5 0 0 1 6.5 8z"/><path d="M8 10.8v3M6.5 12.3h3"/><circle cx="15.5" cy="11.3" r=".7"/><circle cx="17.5" cy="13" r=".7"/>'),
+  "라벨지":I('<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4"/><path d="M8.5 12h7M8.5 15.5h5"/>'),
+  "기타":I('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="16" cy="12" r="1"/>'),
+  "CPU":I('<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9h3.5M2.5 15h3.5M18 9h3.5M18 15h3.5"/>'),
+  "HDD":I('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r=".8"/><path d="M17.5 7.5h.01"/>'),
+  "모니터":I('<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'),
   DEFAULT:I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/>')
 };
+// 카테고리 이름의 키워드로 아이콘을 자동 선택 (시트에 새 카테고리를 적어도 비슷한 이름이면 알맞은 아이콘이 붙습니다)
+const ICON_RULES=[
+  [/m\.?2|nvme|엠투/i,"M.2"],
+  [/ssd/i,"SSD"],
+  [/hdd|하드/i,"HDD"],
+  [/그래픽|vga|gpu|graphic/i,"그래픽카드(VGA)"],
+  [/메인보드|mainboard|마더|\bm\/?b\b/i,"메인보드(M/B)"],
+  [/메모리|\bram\b|ddr/i,"메모리(RAM)"],
+  [/쿨러|cooler|\bfan\b|팬|수랭|공랭/i,"쿨러(COOLER/FAN)"],
+  [/케이스|\bcase\b/i,"케이스(CASE)"],
+  [/파워|\bpsu\b|power/i,"파워(PSU)"],
+  [/게이밍|기어|gear|키보드|마우스|헤드셋|패드|keyboard|mouse|headset/i,"게이밍기어"],
+  [/라벨|스티커|용지|label|sticker/i,"라벨지"],
+  [/cpu|프로세서|processor/i,"CPU"],
+  [/모니터|monitor/i,"모니터"],
+  [/기타|etc/i,"기타"]
+];
+const iconOf=(cat)=>{ if(ICON[cat]) return ICON[cat]; const r=ICON_RULES.find(x=>x[0].test(cat)); return r?ICON[r[1]]:ICON.DEFAULT; };
+// 왼쪽 메뉴 표시 순서 (여기에 없는 새 카테고리는 시트에 나온 순서대로 뒤에 붙습니다)
+const CAT_ORDER=["그래픽카드","메인보드","메모리","SSD","M.2","쿨러","케이스","파워","게이밍","라벨","기타"];
+const catRank=(cat)=>{ const k=CAT_ORDER.findIndex(w=>cat.toLowerCase().includes(w.toLowerCase())); return k<0?99:k; };
 
 let items = [];
 const st = {cat:"ALL", maker:"ALL", kw:"", stock:"all", onlySel:false, sortKey:null, sortDir:0, sel:new Set(), open:new Set()};
@@ -229,7 +260,7 @@ function applyRows(m){
       dLink: String(c[10]||"").trim() || (pcode?"https://prod.danawa.com/info/?pcode="+encodeURIComponent(pcode):""),
       ncat: ncat || ((String(c[12]||"").match(/catalog\/(\d+)/i)||[])[1]||""),
       nLink: String(c[12]||"").trim() || (ncat?"https://search.shopping.naver.com/catalog/"+encodeURIComponent(ncat):""),
-      등록일시: String(c[13]||"").trim()
+      최종수정: String(c[13]||"").trim()
     });
   }
   const ids=new Set(items.map(i=>i.id));
@@ -241,7 +272,7 @@ function applyRows(m){
 function tree(){
   const t=new Map();
   items.forEach(i=>{ if(!t.has(i.카테고리)) t.set(i.카테고리,new Set()); if(i.제조사) t.get(i.카테고리).add(i.제조사); });
-  return t;
+  return new Map([...t.entries()].map((e,k)=>[k,e]).sort((a,b)=>catRank(a[1][0])-catRank(b[1][0])||a[0]-b[0]).map(x=>x[1]));
 }
 function buildMenus(){
   const t=tree();
@@ -251,7 +282,7 @@ function buildMenus(){
     const open=st.open.has(cat);
     html+=`<div class="grp${open?" open":""}">
       <button class="cat-btn" data-c="${esc(cat)}" data-m="ALL" title="${esc(cat)}">
-        <span class="cat-left"><span class="cat-icon">${ICON[cat]||ICON.DEFAULT}</span><span class="cat-label">${esc(cat)}</span></span>
+        <span class="cat-left"><span class="cat-icon">${iconOf(cat)}</span><span class="cat-label">${esc(cat)}</span></span>
         <span class="arrow">${open?"▲":"▼"}</span></button>
       <div class="sub-list">`+[...set].sort().map(m=>`<button class="sub-btn" data-c="${esc(cat)}" data-m="${esc(m)}">${esc(m)}</button>`).join("")+`</div></div>`;
   });
@@ -317,7 +348,7 @@ function render(){
       <td>${esc(i.비고)||dash}</td>
       <td>${esc(i.pcode)||dash}</td><td>${linkCell(i.dLink)}</td>
       <td>${esc(i.ncat)||dash}</td><td>${linkCell(i.nLink)}</td>
-      <td>${esc(i.등록일시)||dash}</td>
+      <td>${esc(i.최종수정)||dash}</td>
     </tr>`).join("")
     : `<tr><td colspan="14" class="msg">조건에 맞는 제품이 없습니다. [필터 초기화]를 눌러 주세요.</td></tr>`;
   $("tbody").querySelectorAll(".rc").forEach(c=>c.onchange=()=>{ c.checked?st.sel.add(c.dataset.id):st.sel.delete(c.dataset.id); render(); });
@@ -328,8 +359,8 @@ function exportExcel(){
   const mode=$("expSel").value;
   const list=items.filter(i=> mode==="all" || (mode==="sel"&&st.sel.has(i.id)) || (mode==="in"&&!i.soldOut) || (mode==="out"&&i.soldOut));
   if(!list.length){ $("countFiltered").textContent="내보낼 제품이 없습니다. 변환 조건을 확인해 주세요."; return; }
-  const head=["카테고리","제조사","제품명","재고","공급가","카드가","등재가","비고","다나와 PCODE","다나와 링크","네이버 카탈로그","네이버 링크","등록일시"];
-  const data=[head,...list.map(i=>[i.카테고리,i.제조사,i.제품명,i.soldOut?"품절":"판매중",i.공급가??"-",i.카드가??"-",i.등재가??"-",i.비고,i.pcode,i.dLink,i.ncat,i.nLink,i.등록일시])];
+  const head=["카테고리","제조사","제품명","재고","공급가","카드가","등재가","비고","다나와 PCODE","다나와 링크","네이버 카탈로그","네이버 링크","최종수정"];
+  const data=[head,...list.map(i=>[i.카테고리,i.제조사,i.제품명,i.soldOut?"품절":"판매중",i.공급가??"-",i.카드가??"-",i.등재가??"-",i.비고,i.pcode,i.dLink,i.ncat,i.nLink,i.최종수정])];
   const label={all:"모든제품",sel:"선택제품",in:"판매중",out:"품절"}[mode];
   const fname=`베이스캠프_단가표_${label}_${new Date().toISOString().slice(0,10)}`;
   if(window.XLSX){
