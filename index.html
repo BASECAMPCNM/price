@@ -146,7 +146,7 @@
 
 <script>
 /* ════════════════ ▼▼ 설정 구역 (여기만 고치면 됩니다) ▼▼ ════════════════ */
-const VERSION = "V9.6 · 2026-12-14";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
+const VERSION = "V9.7 · 2026-12-15";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3OZmtgUSIHdcVFOqGNyWQBwBYj0jfrDfL3ahhcIhAumBs53o9r8Ac_MToyT5mvCKfLt48J11zEvv2/pub?gid=2038140596&single=true&output=csv";   // 구글 시트 게시 주소
 const AUTO_REFRESH_SEC = 60;                  // 자동 확인 주기(초). 거래처가 화면을 열어 두면 이 간격으로 시트를 다시 확인합니다
 const COMPANY = "(주)베이스캠프씨엔엠";          // 왼쪽 위 회사명
@@ -322,7 +322,11 @@ function buildMenus(){
   $("nav").innerHTML=html;
   $("nav").querySelectorAll(".cat-btn").forEach(b=>b.onclick=()=>{
     const cat=b.dataset.c;
-    if(cat!=="ALL"){ st.open.has(cat)?st.open.delete(cat):st.open.add(cat); b.parentElement.classList.toggle("open"); b.querySelector(".arrow").textContent=st.open.has(cat)?"▲":"▼"; }
+    // 한 번에 한 카테고리만 펼침: 다른 카테고리를 누르면 이전 것은 접힘 (같은 것을 다시 누르면 접힘)
+    const wasOpen=st.open.has(cat);
+    st.open.clear();
+    if(cat!=="ALL" && !wasOpen) st.open.add(cat);
+    $("nav").querySelectorAll(".grp").forEach(g=>{ const c=g.querySelector(".cat-btn").dataset.c, o=st.open.has(c); g.classList.toggle("open",o); g.querySelector(".arrow").textContent=o?"▲":"▼"; });
     st.cat=cat; st.maker="ALL"; st.sortKey=null; st.sortDir=0; render();
   });
   $("nav").querySelectorAll(".sub-btn").forEach(b=>b.onclick=()=>{ st.cat=b.dataset.c; st.maker=b.dataset.m; st.sortKey=null; st.sortDir=0; render(); });
@@ -448,7 +452,7 @@ $("foot").innerHTML="<b>"+esc(COMPANY)+"</b><br>"+FOOTER_LINES.map(esc).join("<b
   if(sel){ const stl=document.createElement("style"); stl.textContent=sel+"{display:none!important}"; document.head.appendChild(stl); }
   if(!SHOW.다나와 && !SHOW.네이버) document.querySelector("thead tr:nth-child(2)").style.display="none";
 })();
-$("catSel").onchange=e=>{ st.cat=e.target.value; st.maker="ALL"; if(st.cat!=="ALL") st.open.add(st.cat); buildMenus(); render(); };
+$("catSel").onchange=e=>{ st.cat=e.target.value; st.maker="ALL"; st.open.clear(); if(st.cat!=="ALL") st.open.add(st.cat); buildMenus(); render(); };
 $("makerSel").onchange=e=>{ st.maker=e.target.value; render(); };
 $("search").oninput=e=>{ st.kw=e.target.value; render(); };
 $("stockSel").onchange=e=>{ st.stock=e.target.value; render(); };
