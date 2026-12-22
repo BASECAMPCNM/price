@@ -81,13 +81,13 @@
   .sb-foot{background:var(--sb2);border-top:1px solid var(--sbb);padding:0.4375rem 0.625rem;font-size:0.6875rem;font-weight:500;line-height:1.45;color:var(--sbtx3)}
   main{flex:1;min-width:0;padding:0.375rem 0.5rem;display:flex;flex-direction:column;gap:0.3125rem}
   .toolbar{background:var(--panel);border:1px solid var(--bd);border-radius:0.5rem;padding:0.25rem 0.4375rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.1875rem 0.5rem;font-size:0.75rem}
-  .row{display:flex;flex-wrap:wrap;align-items:center;gap:0.25rem}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:0.25rem;flex:1 1 auto}
   .mo{display:none}
   .lbl{font-weight:700;color:var(--tx2);min-width:0}
   .exl{margin-left:0.25rem;padding-left:0.375rem;border-left:1px solid var(--bd)}
   select,input{border:1px solid var(--bd);border-radius:0.375rem;padding:0.1875rem 0.3125rem;font-size:0.75rem;font-weight:500;background:var(--panel);color:var(--tx);font-family:inherit}
   input[type=checkbox]{accent-color:var(--blue)}
-  #search{width:7.25rem}
+  #search{flex:1 1 14rem;min-width:10rem;width:auto}
   #selSel{max-width:5.4rem}#catSel,#makerSel{max-width:6.6rem}#stockSel{max-width:5.4rem}#expSel{max-width:6rem}#expLay{max-width:6.4rem}
   .btn{border:1px solid var(--ibbd);background:var(--panel);color:var(--lk);border-radius:0.375rem;padding:0.1875rem 0.5rem;font-size:0.75rem;font-weight:700;cursor:pointer;font-family:inherit}
   .btn-excel{background:#15803d;border-color:#15803d;color:#fff}
@@ -241,13 +241,13 @@
       </select>
       <select id="catSel"></select>
       <select id="makerSel"></select>
-      <input id="search" type="text" placeholder="제품명·제조사·다나와 PCODE·네이버 카탈로그 검색" />
       <select id="stockSel">
         <option value="all">재고 전체</option>
         <option value="in">판매중</option>
         <option value="out">품절</option>
       </select>
       <button class="btn" id="resetBtn">필터 초기화</button>
+      <input id="search" type="text" placeholder="제품명·제조사·다나와 PCODE·네이버 카탈로그 검색" />
       <span class="lbl exl">엑셀</span>
       <select id="expSel">
         <option value="all">모든 제품</option>
@@ -321,7 +321,7 @@
 
 <script>
 /* ════════════════ ▼▼ 설정 구역 (여기만 고치면 됩니다) ▼▼ ════════════════ */
-const VERSION = "V10.2 · 2026-12-22";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
+const VERSION = "V10.3 · 2026-12-22";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3OZmtgUSIHdcVFOqGNyWQBwBYj0jfrDfL3ahhcIhAumBs53o9r8Ac_MToyT5mvCKfLt48J11zEvv2/pub?gid=2038140596&single=true&output=csv";   // 구글 시트 게시 주소
 const AUTO_REFRESH_SEC = 60;                  // 자동 확인 주기(초). 거래처가 화면을 열어 두면 이 간격으로 시트를 다시 확인합니다
 const COMPANY = "(주)베이스캠프씨엔엠";          // 왼쪽 위 회사명
@@ -952,17 +952,17 @@ applyTheme(); showFs(fsPct); document.documentElement.style.setProperty("--fs",f
    · 제조사마다 유통사가 다를 수 있어 제품 박스의 유통사 스티커 확인이 가장 정확합니다. */
 const AS_DATE="2026-12-22";
 const AS_INFO=[
- {names:["ASUS"],brand:"ASUS (에이수스)",tel:"1566-6868",addr:"서울 마포구 서강로 132 BS타워 9층 (로열클럽 내방센터)",hours:"평일 09:00 ~ 18:00 · 토·일·공휴일 휴무",note:"유통사에 따라 AS처가 다릅니다. 대원씨티에스(1599-3999), STCOM(02-706-1906, 인텔 메인보드)",src:"ASUS 공식 안내 · 보드나라"},
- {names:["GIGABYTE","기가바이트"],brand:"GIGABYTE (기가바이트)",tel:"1588-3877 (피씨디렉트)",addr:"서울 용산구 청파로74 전자랜드 신관 5층 501호",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"유통사(피씨디렉트·제이씨현 등)에 따라 다를 수 있음",src:"피씨디렉트 공식 안내 · 블로그 교차 확인"},
- {names:["ASROCK","애즈락"],brand:"ASRock (애즈락)",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"유통사가 여러 곳(대원씨티에스·디앤디컴·에즈윈·인텍앤컴퍼니)입니다. 박스 스티커를 확인하세요. (표기는 대원씨티에스 유통분)",src:"대원씨티에스 공식 홈페이지 · 보드나라"},
- {names:["COLORFUL","컬러풀"],brand:"COLORFUL (컬러풀)",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"STCOM 유통분은 02-706-1906 (스티커 확인)",src:"대원씨티에스 공식 홈페이지 · 컴퓨존"},
- {names:["MANLI","만리"],brand:"MANLI (만리)",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"대원씨티에스 정품 기준",src:"대원씨티에스 공식 홈페이지"},
- {names:["POWERCOLOR","파워컬러"],brand:"PowerColor (파워컬러)",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"대원씨티에스 정품 기준",src:"대원씨티에스 공식 홈페이지"},
- {names:["NZXT"],brand:"NZXT",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"대원씨티에스 정품 기준",src:"대원씨티에스 공식 홈페이지 · 리뷰 확인"},
- {names:["XFX"],brand:"XFX",tel:"02-706-1906 (STCOM)",addr:"서울 용산구 새창로 101 티앤티빌딩 1층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"STCOM 정품 기준 · 서비스센터가 최근 이전되었으니 방문 전 전화 확인",src:"STCOM 공식 홈페이지 · 컴퓨존"},
- {names:["GALAX","갤럭시"],brand:"GALAX (갤럭시)",tel:"02-701-0520 (갤럭시코리아)",addr:"서울 용산구 원효로 138 청진빌딩 9층",hours:"평일 09:30 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일 휴무",note:"다른 유통사(클릭나라) 제품은 1833-9506 / 서울 용산구 청파로 40 삼구빌딩 3층 (평일 09:30 ~ 17:00)",src:"갤럭시코리아 공식 홈페이지 · 컴퓨존"},
- {names:["MICRONICS","마이크로닉스"],brand:"MICRONICS (마이크로닉스)",tel:"1522-6399",addr:"서울 금천구 벚꽃로 244, 215호 (벽산디지털밸리5차)",hours:"평일 10:00 ~ 17:00 (점심 12:30 ~ 14:00) · 주말·공휴일 휴무",note:"이메일 service@micronics.co.kr",src:"마이크로닉스 공식 홈페이지"},
- {names:["ZALMAN","잘만"],brand:"ZALMAN (잘만)",tel:"1588-3936",addr:"공식 홈페이지(zalman.com)에서 센터 위치 확인",hours:"",note:"방문 전 전화 확인 필수 (주소·운영시간은 공식 확인 후 업데이트 예정)",src:"잘만 공식 홈페이지",chk:true}
+ {names:["ASUS"],brand:"ASUS (에이수스)",tel:"1566-6868",addr:"서울 마포구 서강로 132 BS타워 9층 (로열클럽 내방센터)",hours:"평일 09:00 ~ 18:00 · 토·일·공휴일 휴무"},
+ {names:["GIGABYTE","기가바이트"],brand:"GIGABYTE (기가바이트)",tel:"1588-3877 (피씨디렉트)",addr:"서울 용산구 청파로74 전자랜드 신관 5층 501호",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무"},
+ {names:["ASROCK","애즈락"],brand:"ASRock (애즈락)",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무"},
+ {names:["COLORFUL","컬러풀"],brand:"COLORFUL (컬러풀)",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무"},
+ {names:["MANLI","만리"],brand:"MANLI (만리)",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무"},
+ {names:["POWERCOLOR","파워컬러"],brand:"PowerColor (파워컬러)",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무"},
+ {names:["NZXT"],brand:"NZXT",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무"},
+ {names:["XFX"],brand:"XFX",tel:"02-706-1906 (STCOM)",addr:"서울 용산구 새창로 101 티앤티빌딩 1층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무"},
+ {names:["GALAX","갤럭시"],brand:"GALAX (갤럭시)",tel:"02-701-0520 (갤럭시코리아)",addr:"서울 용산구 원효로 138 청진빌딩 9층",hours:"평일 09:30 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일 휴무"},
+ {names:["MICRONICS","마이크로닉스"],brand:"MICRONICS (마이크로닉스)",tel:"1522-6399",addr:"서울 금천구 벚꽃로 244, 215호 (벽산디지털밸리5차)",hours:"평일 10:00 ~ 17:00 (점심 12:30 ~ 14:00) · 주말·공휴일 휴무"},
+ {names:["ZALMAN","잘만"],brand:"ZALMAN (잘만)",tel:"1588-3936",addr:"공식 홈페이지(zalman.com)에서 센터 위치 확인",hours:"",chk:true}
 ];
 const asNorm=(t)=>String(t||"").toUpperCase().replace(/[^0-9A-Z가-힣]/g,"");
 function asMatch(maker){ const m=asNorm(maker); if(!m) return null; return AS_INFO.find(a=>a.names.some(n=>{ const x=asNorm(n); return x&&(m.includes(x)||x.includes(m)); }))||null; }
@@ -974,7 +974,7 @@ function asRender(){
   const row=(k,v)=>v?`<div class="r"><i>${k}</i><span>${v}</span></div>`:"";
   let h=list.filter(a=>!q||a.names.some(n=>asNorm(n).includes(q))||asNorm(a.brand).includes(q)).map(a=>{
     const tel=a.tel.replace(/[^0-9-]/g,"").length>=8?`<a href="tel:${esc(a.tel.match(/[0-9][0-9-]{6,}/)[0].replace(/-/g,""))}">${esc(a.tel)}</a>`:esc(a.tel);
-    return `<div class="as-c${a.chk?" chk":""}"><h4>${esc(a.brand)}</h4>${row("연락처",tel)}${row("주소",esc(a.addr))}${row("운영시간",esc(a.hours))}${a.note?`<div class="nt">※ ${esc(a.note)}</div>`:""}<div class="src">출처: ${esc(a.src)}</div></div>`;
+    return `<div class="as-c${a.chk?" chk":""}"><h4>${esc(a.brand)}</h4>${row("연락처",tel)}${row("주소",esc(a.addr))}${row("운영시간",esc(a.hours))}</div>`;
   }).join("");
   const u=unk.filter(m=>!q||asNorm(m).includes(q));
   if(u.length) h+=`<div class="as-w"><b>정보 확인 중인 제조사:</b> ${u.map(esc).join(", ")}<br>→ 해당 제조사 공식 홈페이지 또는 제품 박스의 유통사 스티커로 확인해 주세요. 확인되는 대로 추가됩니다.</div>`;
@@ -987,6 +987,12 @@ const asClose=()=>$("asOvl").classList.remove("on");
 $("asBtn").onclick=asOpen; $("asX").onclick=asClose;
 $("asOvl").addEventListener("mousedown",e=>{ if(e.target===$("asOvl")) asClose(); });
 $("asQ").oninput=asRender;
+$("asBody").addEventListener("click",async e=>{            // 전화번호: 폰에서는 바로 전화, PC에서는 번호 복사
+  const a=e.target.closest("a[href^='tel:']"); if(!a) return;
+  if(window.matchMedia("(pointer:coarse)").matches) return;
+  e.preventDefault(); const old=a.textContent, n=old.match(/[0-9][0-9-]{6,}/)[0], ok=await copyText(n);
+  a.textContent=ok?"✓ 번호 복사됨 ("+n+")":"복사 실패"; setTimeout(()=>{ a.textContent=old; },1400);
+});
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") asClose(); });
 
 // 모바일: 메뉴 서랍 · 필터 창
