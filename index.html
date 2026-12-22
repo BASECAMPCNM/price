@@ -14,40 +14,49 @@
   html{font-size:calc(var(--fs) * 16px)} /*keep*/
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",-apple-system,sans-serif;font-weight:500;background:var(--bg);color:var(--tx);display:flex;height:100vh;overflow:hidden}
-  .sidebar{width:13rem;flex-shrink:0;background:var(--sb);border-right:1px solid var(--sbb);display:flex;flex-direction:column}
-  .sidebar.collapsed{width:3.75rem}
-  .sb-top{background:var(--sb2);border-bottom:1px solid var(--sbb);padding:0.875rem 0.75rem;position:relative}
-  #toggleSb{position:absolute;top:0.75rem;right:0.625rem}
-  .co-name{padding-right:2.25rem}
-  .sidebar.collapsed .sb-top{height:3.5rem}
-  .sidebar.collapsed #toggleSb{right:1rem}
-  .co-name{font-weight:800;font-size:0.9062rem;color:var(--sbtx);white-space:nowrap}
-  .meta{font-size:0.7188rem;font-weight:500;color:var(--sbtx2);margin-top:0.25rem}
+  .sidebar{width:11.5rem;flex-shrink:0;background:var(--sb);border-right:1px solid var(--sbb);display:flex;flex-direction:column}
+  .sidebar.collapsed{width:3rem}
+  .sb-top{background:var(--sb2);border-bottom:1px solid var(--sbb);padding:0.5rem 0.625rem;position:relative}
+  #toggleSb{position:absolute;top:0.4375rem;right:0.5rem}
+  .co-name{padding-right:2rem}
+  .sidebar.collapsed .sb-top{height:auto;display:flex;flex-direction:column;align-items:center;gap:0.3125rem;padding:0.4375rem 0}
+  .sidebar.collapsed #toggleSb{position:static}
+  #reloadRail{display:none}
+  .sidebar.collapsed #reloadRail{display:inline-flex;align-items:center;justify-content:center}
+  .co-name{font-weight:800;font-size:0.875rem;color:var(--sbtx);white-space:nowrap}
+  .meta{font-size:0.7rem;font-weight:500;color:var(--sbtx2);margin-top:0.125rem}
+  .vrow{display:flex;align-items:center;justify-content:space-between;gap:0.375rem;margin-top:0.1875rem}
+  .vrow .meta{margin-top:0}
+  .vrow .mini{padding:0.0625rem 0.4375rem;font-size:0.6875rem;white-space:nowrap}
+  .spin{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+  .icon-btn.sp1{font-size:1rem;line-height:1}
   .icon-btn{background:var(--panel);border:1px solid var(--ibbd);color:var(--ibtx);width:1.75rem;height:1.75rem;border-radius:0.375rem;cursor:pointer;font-weight:700;flex-shrink:0}
-  nav{flex:1;overflow-y:auto;padding:0.625rem 0.5rem;display:flex;flex-direction:column;gap:0.125rem}
+  nav{flex:1;overflow-y:auto;padding:0.375rem 0.375rem;display:flex;flex-direction:column;gap:0.0625rem}
   .cat-btn,.sub-btn{width:100%;border:none;background:transparent;text-align:left;cursor:pointer;border-radius:0.375rem;color:var(--sbtx3);font-family:inherit}
-  .cat-btn{padding:0.5625rem 0.625rem;font-size:0.8438rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:0.5rem}
-  .cat-left{display:flex;align-items:center;gap:0.5625rem;min-width:0}
+  .cat-btn{padding:0.4375rem 0.5rem;font-size:0.8125rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:0.375rem}
+  .cat-left{display:flex;align-items:center;gap:0.4375rem;min-width:0}
   .cat-icon{width:1.25rem;height:1.25rem;color:var(--sbic);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
   .cat-icon svg{width:1.125rem;height:1.125rem}
   .cat-icon.fav-ic{font-size:1.0625rem;color:var(--star)}
   .arrow{font-size:0.625rem;color:var(--arrow)}
   .favcnt{font-size:0.7188rem;font-weight:800;color:var(--sbtx2)}
-  .sub-btn{padding:0.375rem 0.5625rem 0.375rem 2.25rem;font-size:0.7812rem;font-weight:700;color:var(--sbtx4)}
-  .sub-list{display:none;flex-direction:column;gap:0.125rem;padding-bottom:0.25rem}
+  .sub-btn{padding:0.25rem 0.5rem 0.25rem 1.875rem;font-size:0.75rem;font-weight:700;color:var(--sbtx4)}
+  .sub-list{display:none;flex-direction:column;gap:0.0625rem;padding-bottom:0.125rem}
   .grp.open .sub-list{display:flex}
   .cat-btn:hover,.sub-btn:hover{background:var(--hov)}
   .cat-btn.active{background:var(--act);color:var(--lk)}
   .sub-btn.active{background:var(--blue);color:#fff}
-  .sidebar.collapsed .co-info,.sidebar.collapsed .sb-foot,.sidebar.collapsed .cat-label,.sidebar.collapsed .arrow,.sidebar.collapsed .favcnt,.sidebar.collapsed .setbox,.sidebar.collapsed .sub-list{display:none!important}
+  .sidebar.collapsed .co-info,.sidebar.collapsed .sb-foot,.sidebar.collapsed .cat-label,.sidebar.collapsed .arrow,.sidebar.collapsed .favcnt,.sidebar.collapsed .setbox,.sidebar.collapsed .asbox,.sidebar.collapsed .sub-list{display:none!important}
   .sidebar.collapsed .cat-btn{justify-content:center}
-  .setbox{margin:0.375rem 0.5rem 0.5rem;border:1px solid var(--ibbd);border-radius:0.5rem;background:var(--panel);padding:0.5rem 0.625rem;font-size:0.75rem;color:var(--sbtx3)}
+  .setbox{margin:0.25rem 0.375rem 0.375rem;border:1px solid var(--ibbd);border-radius:0.5rem;background:var(--panel);padding:0.375rem 0.5rem;font-size:0.7188rem;color:var(--sbtx3)}
+  .asbox{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 0.75rem);margin:0.25rem 0.375rem 0;border:1px solid var(--ibbd);border-radius:0.5rem;background:var(--panel);padding:0.25rem 0.5rem;font:inherit;font-size:0.75rem;font-weight:800;color:var(--lk);cursor:pointer;text-align:left}
+  .asbox:hover{background:var(--hov)}
   .set-t{font-weight:800;color:var(--sbtx);margin-bottom:0.125rem}
-  .set-r{display:flex;align-items:center;justify-content:space-between;gap:0.375rem;margin-top:0.4375rem;font-weight:700}
+  .set-r{display:flex;align-items:center;justify-content:space-between;gap:0.25rem;margin-top:0.25rem;font-weight:700}
   .mini{border:1px solid var(--ibbd);background:var(--panel);color:var(--lk);border-radius:0.375rem;padding:0.1875rem 0.5rem;font-size:0.75rem;font-weight:700;cursor:pointer;font-family:inherit}
   .mini:disabled{opacity:.35;cursor:default}
   .meta:empty{display:none}
-  .fs-line{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .fs-line{display:flex;align-items:center;gap:4px;margin-top:3px}
   .fs-line input[type=range]{flex:1;min-width:0;padding:0;border:none;background:transparent;accent-color:var(--blue);height:1.25rem;cursor:pointer}
   .fs-line .mini{padding:2px 8px;font-weight:800;line-height:1.2}
   #fsVal{font-weight:800;cursor:pointer}
@@ -60,43 +69,45 @@
   .nmw .cp,.nmw .newb{flex:none}
   td.name,td.ell{overflow:hidden}
   td.ell{text-overflow:ellipsis}
-  table.pm1 tbody td:not(.tdf),table.pm1 thead th{padding-left:0.375rem;padding-right:0.375rem}
-  table.pm2 tbody td:not(.tdf),table.pm2 thead th{padding-left:0.25rem;padding-right:0.25rem}
-  table.pm1 thead tr:first-child th:first-child,table.pm2 thead tr:first-child th:first-child{padding-left:0.625rem;padding-right:0.625rem}
+  table.pm1 tbody td:not(.tdf),table.pm1 thead th{padding-left:0.3125rem;padding-right:0.3125rem}
+  table.pm2 tbody td:not(.tdf),table.pm2 thead th{padding-left:0.1875rem;padding-right:0.1875rem}
+  table.pm1 thead tr:first-child th:first-child,table.pm2 thead tr:first-child th:first-child{padding-left:0.5rem;padding-right:0.5rem}
   .measure td,.measure th{overflow:visible!important}
   .measure{position:absolute;left:-99999px;top:0;visibility:hidden;width:auto!important;min-width:0!important}
   tr.sp td{padding:0;border:0;background:transparent!important}
   tbody tr.sp:hover{background:none}
   .fsb{display:flex;align-items:center;gap:0.3125rem}
   .fsb span{min-width:2.375rem;text-align:center;font-weight:800}
-  .sb-foot{background:var(--sb2);border-top:1px solid var(--sbb);padding:0.6875rem 0.8125rem;font-size:0.7188rem;font-weight:500;line-height:1.55;color:var(--sbtx3)}
-  main{flex:1;min-width:0;padding:0.75rem 1rem;display:flex;flex-direction:column;gap:0.5rem}
-  .toolbar{background:var(--panel);border:1px solid var(--bd);border-radius:0.5rem;padding:0.625rem 0.875rem;display:grid;grid-template-columns:1fr auto;gap:0.5rem 1rem;font-size:0.7812rem}
-  .row{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem}
+  .sb-foot{background:var(--sb2);border-top:1px solid var(--sbb);padding:0.4375rem 0.625rem;font-size:0.6875rem;font-weight:500;line-height:1.45;color:var(--sbtx3)}
+  main{flex:1;min-width:0;padding:0.375rem 0.5rem;display:flex;flex-direction:column;gap:0.3125rem}
+  .toolbar{background:var(--panel);border:1px solid var(--bd);border-radius:0.5rem;padding:0.25rem 0.4375rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.1875rem 0.5rem;font-size:0.75rem}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:0.25rem}
   .mo{display:none}
-  .lbl{font-weight:700;color:var(--tx2);min-width:4rem}
-  select,input{border:1px solid var(--bd);border-radius:0.375rem;padding:0.3125rem 0.5625rem;font-size:0.8125rem;font-weight:500;background:var(--panel);color:var(--tx);font-family:inherit}
+  .lbl{font-weight:700;color:var(--tx2);min-width:0}
+  .exl{margin-left:0.25rem;padding-left:0.375rem;border-left:1px solid var(--bd)}
+  select,input{border:1px solid var(--bd);border-radius:0.375rem;padding:0.1875rem 0.3125rem;font-size:0.75rem;font-weight:500;background:var(--panel);color:var(--tx);font-family:inherit}
   input[type=checkbox]{accent-color:var(--blue)}
-  #search{width:16.25rem}
-  .btn{border:1px solid var(--ibbd);background:var(--panel);color:var(--lk);border-radius:0.375rem;padding:0.3125rem 0.6875rem;font-size:0.7812rem;font-weight:700;cursor:pointer;font-family:inherit}
+  #search{width:7.25rem}
+  #selSel{max-width:5.4rem}#catSel,#makerSel{max-width:6.6rem}#stockSel{max-width:5.4rem}#expSel{max-width:6rem}#expLay{max-width:6.4rem}
+  .btn{border:1px solid var(--ibbd);background:var(--panel);color:var(--lk);border-radius:0.375rem;padding:0.1875rem 0.5rem;font-size:0.75rem;font-weight:700;cursor:pointer;font-family:inherit}
   .btn-excel{background:#15803d;border-color:#15803d;color:#fff}
-  .counts{grid-row:1/4;grid-column:2;text-align:right;font-size:0.8125rem;line-height:1.9;font-weight:800;color:var(--lk)}
+  .counts{display:flex;align-items:center;gap:0.5rem;margin-left:auto;white-space:nowrap;font-size:0.75rem;line-height:1.5;font-weight:800;color:var(--lk)}
   .counts .f{color:var(--mut);font-weight:700}
-  .chgbar{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;background:var(--chgbar);border:1px solid var(--chgbd);border-radius:0.5rem;padding:0.4375rem 0.75rem;font-size:0.8125rem;color:var(--tx)}
-  .chgbar .cb-t{flex:1 1 17.5rem;line-height:1.6}
+  .chgbar{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;background:var(--chgbar);border:1px solid var(--chgbd);border-radius:0.5rem;padding:0.25rem 0.625rem;font-size:0.75rem;color:var(--tx)}
+  .chgbar .cb-t{flex:1 1 17.5rem;line-height:1.45}
   .cb-lg{color:var(--mut);font-size:0.75rem}
   .cb-lg .u{color:var(--up);font-weight:800}
   .cb-lg .d{color:var(--dn);font-weight:800}
   .wrap{flex:1;min-height:0;background:var(--panel);border:1px solid var(--bd);border-radius:0.5rem;overflow:auto}
   table{border-collapse:separate;border-spacing:0;font-size:0.8438rem;font-weight:500;text-align:center;min-width:100%}
-  thead th{position:sticky;background:var(--thbg);padding:0.4375rem 0.625rem;line-height:1.25rem;font-weight:800;border-bottom:1px solid var(--bd);border-right:1px solid var(--thbd);white-space:nowrap;z-index:1}
-  thead tr:first-child th{top:0;height:2.1875rem}
-  thead tr:nth-child(2) th{top:2.1875rem;height:1.6875rem;padding:0.1875rem 0.625rem;line-height:1.25rem;font-size:0.75rem;font-weight:700;color:var(--thsub);box-shadow:0 1px 0 var(--bd)}
+  thead th{position:sticky;background:var(--thbg);padding:0.25rem 0.5rem;line-height:1.25rem;font-weight:800;border-bottom:1px solid var(--bd);border-right:1px solid var(--thbd);white-space:nowrap;z-index:1}
+  thead tr:first-child th{top:0;height:1.875rem}
+  thead tr:nth-child(2) th{top:1.875rem;height:1.5rem;padding:0.125rem 0.5rem;line-height:1.25rem;font-size:0.75rem;font-weight:700;color:var(--thsub);box-shadow:0 1px 0 var(--bd)}
   th.sort{cursor:pointer;user-select:none}
   th.sort:hover{background:var(--sorthov)}
-  td{padding:0.4375rem 0.625rem;border-bottom:1px solid var(--tdbd);white-space:nowrap}
+  td{padding:0.25rem 0.5rem;border-bottom:1px solid var(--tdbd);white-space:nowrap}
   td.name{text-align:left}
-  td.tdf{padding:0.4375rem 0 0.4375rem 0.5rem;width:1.875rem}
+  td.tdf{padding:0.25rem 0 0.25rem 0.375rem;width:1.75rem}
   tbody tr:hover{background:var(--rowhov)}
   tr.soldout td{color:var(--soldtx);background:var(--soldbg)}
   tr.soldout a{color:var(--soldlk)}
@@ -144,7 +155,27 @@
   .cnote.pc{background:var(--chgbg);border-radius:0.375rem;padding:0.25rem 0.5rem}
   .clk{display:flex;flex-wrap:wrap;gap:0.375rem 0.75rem;margin-top:0.5rem;font-size:0.75rem;align-items:center;color:var(--mut)}
 
+  #asOvl{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:0.75rem}
+  #asOvl.on{display:flex}
+  .aspop{background:var(--panel);color:var(--tx);border:1px solid var(--bd);border-radius:0.75rem;width:min(64rem,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 1rem 3rem rgba(0,0,0,.4)}
+  .as-h{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;border-bottom:1px solid var(--bd)}
+  .as-h b{font-size:0.9375rem;font-weight:800;white-space:nowrap}
+  .as-h input{flex:1;min-width:0;max-width:16rem;margin-left:0.25rem}
+  #asX{margin-left:auto;font-size:1.125rem;line-height:1}
+  .as-b{overflow:auto;padding:0.625rem 0.75rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(17.5rem,1fr));gap:0.5rem;align-content:start}
+  .as-c{border:1px solid var(--bd);border-radius:0.5rem;padding:0.4375rem 0.625rem;font-size:0.78rem;line-height:1.5;background:var(--thbg)}
+  .as-c h4{font-size:0.875rem;font-weight:800;color:var(--lk);margin-bottom:0.125rem}
+  .as-c .r{display:flex;gap:0.375rem}.as-c .r i{font-style:normal;flex:none;width:3.1rem;color:var(--mut);font-weight:700}
+  .as-c .nt{margin-top:0.1875rem;color:var(--mut);font-size:0.71rem}
+  .as-c .src{margin-top:0.125rem;color:var(--mut);font-size:0.66rem}
+  .as-c.chk{background:transparent;border-style:dashed}
+  .as-w{grid-column:1/-1;font-size:0.72rem;color:var(--mut);line-height:1.5}
+  .as-f{padding:0.4375rem 0.75rem;border-top:1px solid var(--bd);font-size:0.7rem;color:var(--mut);line-height:1.5}
+
 @media (max-width:768px){
+  #reloadRail{display:none!important}
+  #selSel,#catSel,#makerSel,#stockSel,#expSel,#expLay{max-width:none}
+  .exl{border-left:none;margin-left:0;padding-left:0}
   body{flex-direction:column;height:100vh;height:100dvh}
   #mtop{display:flex;align-items:center;justify-content:space-between;gap:0.5rem;background:var(--sb2);border-bottom:1px solid var(--sbb);padding:0.5rem 0.75rem;font-weight:800;color:var(--sbtx);font-size:0.875rem}
   #mtop .mcnt{font-size:0.7188rem;color:var(--sbtx2);font-weight:700;text-align:right}
@@ -154,10 +185,11 @@
   #ovl{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55}
   body.sbopen #ovl{display:block}
   main{padding:0.5rem 0.5rem 0;gap:0.375rem;flex:1;min-height:0}
-  .toolbar{display:none;position:fixed;left:0.5rem;right:0.5rem;bottom:calc(3.75rem + env(safe-area-inset-bottom));z-index:50;max-height:62vh;overflow:auto;grid-template-columns:1fr;box-shadow:0 -0.375rem 1.5rem rgba(0,0,0,.28)}
-  body.fopen .toolbar{display:grid}
+  .toolbar{display:none;position:fixed;left:0.5rem;right:0.5rem;bottom:calc(3.75rem + env(safe-area-inset-bottom));z-index:50;max-height:62vh;overflow:auto;flex-direction:column;align-items:stretch;box-shadow:0 -0.375rem 1.5rem rgba(0,0,0,.28)}
+  body.fopen .toolbar{display:flex}
   .toolbar select{flex:1 1 44%;min-width:0;font-size:1rem;padding:0.5rem 0.5625rem}
   .toolbar .btn{padding:0.5rem 0.75rem;font-size:0.875rem}
+  .toolbar .lbl{min-width:3.5rem}
   .mo{display:flex}
   .counts{display:none}
   #search{display:none}
@@ -181,12 +213,14 @@
     <div class="co-info">
       <div class="co-name" id="coName">(주)베이스캠프씨엔엠</div>
       <div class="meta" id="updated">최종 수정: 불러오는 중…</div>
-      <div class="meta" id="version"></div>
+      <div class="vrow"><div class="meta" id="version"></div><button class="mini" id="reloadBtn" title="시트와 동기화(새로고침)"><span id="rlI">↻</span> 새로고침</button></div>
       <div class="meta" id="checked"></div>
     </div>
     <button class="icon-btn" id="toggleSb" title="메뉴 접기/펼치기">«</button>
+    <button class="icon-btn sp1" id="reloadRail" title="새로고침(시트와 동기화)">↻</button>
   </div>
   <nav id="nav"></nav>
+  <button class="asbox" id="asBtn" title="제조사별 AS 정보"><span>AS정보</span><span>▸</span></button>
   <div class="setbox" id="setbox">
     <div class="set-t">⚙ 설정</div>
     <div class="set-r"><span>화면</span><button class="mini" id="themeBtn">🌙 다크 모드</button></div>
@@ -199,7 +233,6 @@
 <main>
   <div class="toolbar">
     <div class="row">
-      <span class="lbl">필터</span>
       <select id="selSel">
         <option value="">선택</option>
         <option value="only">선택된 것만</option>
@@ -215,24 +248,7 @@
         <option value="out">품절</option>
       </select>
       <button class="btn" id="resetBtn">필터 초기화</button>
-    </div>
-    <div class="counts">
-      <div id="countAll">-</div>
-      <div class="f" id="countFiltered"></div>
-    </div>
-    <div class="row mo">
-      <span class="lbl">정렬</span>
-      <select id="sortSel">
-        <option value="">기본 순서</option>
-        <option value="공급가:1">공급가 낮은순</option>
-        <option value="공급가:2">공급가 높은순</option>
-        <option value="카드가:1">카드가 낮은순</option>
-        <option value="카드가:2">카드가 높은순</option>
-        <option value="최종수정:2">최종수정 최신순</option>
-      </select>
-    </div>
-    <div class="row">
-      <span class="lbl">엑셀로 변환</span>
+      <span class="lbl exl">엑셀</span>
       <select id="expSel">
         <option value="all">모든 제품</option>
         <option value="sel">선택된 제품</option>
@@ -245,7 +261,21 @@
         <option value="one">한 시트에 모두</option>
       </select>
       <button class="btn btn-excel" id="expBtn">엑셀 다운로드</button>
-      <button class="btn" id="reloadBtn">↻ 새로고침</button>
+    </div>
+    <div class="counts">
+      <span id="countAll">-</span>
+      <span class="f" id="countFiltered"></span>
+    </div>
+    <div class="row mo">
+      <span class="lbl">정렬</span>
+      <select id="sortSel">
+        <option value="">기본 순서</option>
+        <option value="공급가:1">공급가 낮은순</option>
+        <option value="공급가:2">공급가 높은순</option>
+        <option value="카드가:1">카드가 낮은순</option>
+        <option value="카드가:2">카드가 높은순</option>
+        <option value="최종수정:2">최종수정 최신순</option>
+      </select>
     </div>
   </div>
 
@@ -276,6 +306,13 @@
     <div id="cards"></div>
   </div>
 </main>
+<div id="asOvl" role="dialog" aria-modal="true" aria-label="AS 정보">
+  <div class="aspop">
+    <div class="as-h"><b>AS 정보</b><input id="asQ" type="search" placeholder="제조사 검색" /><button class="icon-btn" id="asX" title="닫기">✕</button></div>
+    <div class="as-b" id="asBody"></div>
+    <div class="as-f" id="asFoot"></div>
+  </div>
+</div>
 <div id="mbar">
   <button class="btn" id="mMenu">☰ 메뉴</button>
   <input id="search2" type="search" placeholder="제품명 검색" />
@@ -284,7 +321,7 @@
 
 <script>
 /* ════════════════ ▼▼ 설정 구역 (여기만 고치면 됩니다) ▼▼ ════════════════ */
-const VERSION = "V10.1 · 2026-12-22";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
+const VERSION = "V10.2 · 2026-12-22";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3OZmtgUSIHdcVFOqGNyWQBwBYj0jfrDfL3ahhcIhAumBs53o9r8Ac_MToyT5mvCKfLt48J11zEvv2/pub?gid=2038140596&single=true&output=csv";   // 구글 시트 게시 주소
 const AUTO_REFRESH_SEC = 60;                  // 자동 확인 주기(초). 거래처가 화면을 열어 두면 이 간격으로 시트를 다시 확인합니다
 const COMPANY = "(주)베이스캠프씨엔엠";          // 왼쪽 위 회사명
@@ -350,7 +387,7 @@ const linkCell = (url) => url ? `<a href="${esc(url)}" target="_blank" rel="noop
    · 열 너비는 전체 제품 기준으로 한 번 재서 고정하므로 검색·필터·스크롤·글자 크기를 바꿔도 열이 흔들리지 않습니다. */
 const COL_CLS=["","","","","","","h-공급가","h-카드가","h-등재가","h-비고","h-다나와","h-다나와","h-네이버","h-네이버","h-최종수정"];
 const V={rows:[],P:new Float64Array(1),s:0,e:0,OVER:15,busy:false};
-let hOneR=2.33, hTwoR=3.33, fitDirty=true, viewSig="";
+let hOneR=1.95, hTwoR=3.2, fitDirty=true, viewSig="";
 const rootPx=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
 const dw=(t)=>[...String(t??"")].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?2:1),0);
 /* ── 열 너비 자동 맞춤 ──
@@ -379,8 +416,8 @@ function fitCols(rows){
   const vis=nat.map(w=>w>0.5), sum=a=>a.reduce((x,y)=>x+y,0);
   const needV=rows.length*hOneR*u+wrap.querySelector("thead").offsetHeight>wrap.clientHeight-40;
   const W=Math.floor(wrap.offsetWidth-2-(needV?sbw:0))-1;
-  const PADS=[0.625,0.375,0.25];                       // 칸 좌우 여백(rem): 기본 → 좁게 → 더 좁게
-  const calc=(md)=>nat.map((w,k)=>(k===0||!vis[k])?w:w-2*(0.625-PADS[md])*u);
+  const PADS=[0.5,0.3125,0.1875];                       // 칸 좌우 여백(rem): 기본 → 좁게 → 더 좁게
+  const calc=(md)=>nat.map((w,k)=>(k===0||!vis[k])?w:w-2*(0.5-PADS[md])*u);
   let mode=0, ws=calc(0);
   while(sum(ws)>W && mode<2){ mode++; ws=calc(mode); }
   const S=sum(ws);
@@ -731,7 +768,7 @@ function visibleRows(){
   }
   return rows;
 }
-const countText=(list,prefix)=>{ const out=list.filter(i=>i.soldOut).length; return `${prefix} ${list.length}개 / 판매중 ${list.length-out}개 / 품절 ${out}개`; };
+const countText=(list,prefix)=>{ const out=list.filter(i=>i.soldOut).length; return `${prefix} ${list.length.toLocaleString("ko-KR")}개 · 판매중 ${(list.length-out).toLocaleString("ko-KR")} · 품절 ${out.toLocaleString("ko-KR")}`; };
 
 function render(){
   fillMakerSel();
@@ -857,7 +894,8 @@ $("resetBtn").onclick=()=>{
   st.sel.clear(); $("search").value=""; $("search2").value=""; render();
 };
 $("expBtn").onclick=exportExcel;
-$("reloadBtn").onclick=()=>load(false);
+const doReload=async()=>{ const x=[$("rlI"),$("reloadRail")]; x.forEach(e=>e.classList.add("spin")); try{ await load(false); }finally{ setTimeout(()=>x.forEach(e=>e.classList.remove("spin")),400); } };
+$("reloadBtn").onclick=doReload; $("reloadRail").onclick=doReload;
 $("toggleSb").onclick=()=>{ if(isMobile()){ closeDrawer(); return; } const c=$("sidebar").classList.toggle("collapsed"); $("toggleSb").textContent=c?"»":"«"; if(!V.rows.length) return; fitCols(V.rows); vBuild(); vPaint(true); };
 
 // 표 안의 ★ 즐겨찾기 · 체크박스 · 제품명 복사 버튼 (표/카드 공통)
@@ -906,6 +944,50 @@ $("wrapBox").addEventListener("scroll",vSchedule,{passive:true});
 window.addEventListener("resize",()=>requestAnimationFrame(()=>{ if(!isMobile()&&V.rows.length){ fitCols(V.rows); vBuild(); vPaint(true); } }));
 if(document.fonts) document.fonts.addEventListener("loadingdone",()=>{ fitDirty=true; if(items.length) render(); });
 applyTheme(); showFs(fsPct); document.documentElement.style.setProperty("--fs",fsPct/100);
+
+
+/* ── AS 정보 (왼쪽 [AS정보] 버튼 → 팝업) ──
+   · 내용을 고치려면 아래 AS_INFO 목록만 수정하세요. (names = 시트의 제조사 칸과 맞출 이름들, 대소문자·공백 무시)
+   · 2026-12-22 기준으로 각 사 공식 홈페이지와 보드나라·컴퓨존 등 2곳 이상을 맞춰 본 정보만 넣었습니다.
+   · 제조사마다 유통사가 다를 수 있어 제품 박스의 유통사 스티커 확인이 가장 정확합니다. */
+const AS_DATE="2026-12-22";
+const AS_INFO=[
+ {names:["ASUS"],brand:"ASUS (에이수스)",tel:"1566-6868",addr:"서울 마포구 서강로 132 BS타워 9층 (로열클럽 내방센터)",hours:"평일 09:00 ~ 18:00 · 토·일·공휴일 휴무",note:"유통사에 따라 AS처가 다릅니다. 대원씨티에스(1599-3999), STCOM(02-706-1906, 인텔 메인보드)",src:"ASUS 공식 안내 · 보드나라"},
+ {names:["GIGABYTE","기가바이트"],brand:"GIGABYTE (기가바이트)",tel:"1588-3877 (피씨디렉트)",addr:"서울 용산구 청파로74 전자랜드 신관 5층 501호",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"유통사(피씨디렉트·제이씨현 등)에 따라 다를 수 있음",src:"피씨디렉트 공식 안내 · 블로그 교차 확인"},
+ {names:["ASROCK","애즈락"],brand:"ASRock (애즈락)",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"유통사가 여러 곳(대원씨티에스·디앤디컴·에즈윈·인텍앤컴퍼니)입니다. 박스 스티커를 확인하세요. (표기는 대원씨티에스 유통분)",src:"대원씨티에스 공식 홈페이지 · 보드나라"},
+ {names:["COLORFUL","컬러풀"],brand:"COLORFUL (컬러풀)",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"STCOM 유통분은 02-706-1906 (스티커 확인)",src:"대원씨티에스 공식 홈페이지 · 컴퓨존"},
+ {names:["MANLI","만리"],brand:"MANLI (만리)",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"대원씨티에스 정품 기준",src:"대원씨티에스 공식 홈페이지"},
+ {names:["POWERCOLOR","파워컬러"],brand:"PowerColor (파워컬러)",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"대원씨티에스 정품 기준",src:"대원씨티에스 공식 홈페이지"},
+ {names:["NZXT"],brand:"NZXT",tel:"1599-3999 (대원씨티에스)",addr:"서울 용산구 원효로 142 삼원빌딩 2층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"대원씨티에스 정품 기준",src:"대원씨티에스 공식 홈페이지 · 리뷰 확인"},
+ {names:["XFX"],brand:"XFX",tel:"02-706-1906 (STCOM)",addr:"서울 용산구 새창로 101 티앤티빌딩 1층",hours:"평일 10:00 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일·공휴일 휴무",note:"STCOM 정품 기준 · 서비스센터가 최근 이전되었으니 방문 전 전화 확인",src:"STCOM 공식 홈페이지 · 컴퓨존"},
+ {names:["GALAX","갤럭시"],brand:"GALAX (갤럭시)",tel:"02-701-0520 (갤럭시코리아)",addr:"서울 용산구 원효로 138 청진빌딩 9층",hours:"평일 09:30 ~ 17:00 (점심 12:00 ~ 13:00) · 토·일 휴무",note:"다른 유통사(클릭나라) 제품은 1833-9506 / 서울 용산구 청파로 40 삼구빌딩 3층 (평일 09:30 ~ 17:00)",src:"갤럭시코리아 공식 홈페이지 · 컴퓨존"},
+ {names:["MICRONICS","마이크로닉스"],brand:"MICRONICS (마이크로닉스)",tel:"1522-6399",addr:"서울 금천구 벚꽃로 244, 215호 (벽산디지털밸리5차)",hours:"평일 10:00 ~ 17:00 (점심 12:30 ~ 14:00) · 주말·공휴일 휴무",note:"이메일 service@micronics.co.kr",src:"마이크로닉스 공식 홈페이지"},
+ {names:["ZALMAN","잘만"],brand:"ZALMAN (잘만)",tel:"1588-3936",addr:"공식 홈페이지(zalman.com)에서 센터 위치 확인",hours:"",note:"방문 전 전화 확인 필수 (주소·운영시간은 공식 확인 후 업데이트 예정)",src:"잘만 공식 홈페이지",chk:true}
+];
+const asNorm=(t)=>String(t||"").toUpperCase().replace(/[^0-9A-Z가-힣]/g,"");
+function asMatch(maker){ const m=asNorm(maker); if(!m) return null; return AS_INFO.find(a=>a.names.some(n=>{ const x=asNorm(n); return x&&(m.includes(x)||x.includes(m)); }))||null; }
+function asRender(){
+  const q=asNorm($("asQ").value), mk=[...new Set(items.map(i=>(i.제조사||"").trim()).filter(Boolean))];
+  const present=new Set(mk.map(asMatch).filter(Boolean));
+  const unk=mk.filter(m=>!asMatch(m)).sort((a,b)=>a.localeCompare(b,"ko"));
+  const list=[...AS_INFO].sort((a,b)=>(present.has(b)-present.has(a))||a.brand.localeCompare(b.brand));
+  const row=(k,v)=>v?`<div class="r"><i>${k}</i><span>${v}</span></div>`:"";
+  let h=list.filter(a=>!q||a.names.some(n=>asNorm(n).includes(q))||asNorm(a.brand).includes(q)).map(a=>{
+    const tel=a.tel.replace(/[^0-9-]/g,"").length>=8?`<a href="tel:${esc(a.tel.match(/[0-9][0-9-]{6,}/)[0].replace(/-/g,""))}">${esc(a.tel)}</a>`:esc(a.tel);
+    return `<div class="as-c${a.chk?" chk":""}"><h4>${esc(a.brand)}</h4>${row("연락처",tel)}${row("주소",esc(a.addr))}${row("운영시간",esc(a.hours))}${a.note?`<div class="nt">※ ${esc(a.note)}</div>`:""}<div class="src">출처: ${esc(a.src)}</div></div>`;
+  }).join("");
+  const u=unk.filter(m=>!q||asNorm(m).includes(q));
+  if(u.length) h+=`<div class="as-w"><b>정보 확인 중인 제조사:</b> ${u.map(esc).join(", ")}<br>→ 해당 제조사 공식 홈페이지 또는 제품 박스의 유통사 스티커로 확인해 주세요. 확인되는 대로 추가됩니다.</div>`;
+  if(!h) h='<div class="as-w">검색 결과가 없습니다.</div>';
+  $("asBody").innerHTML=h;
+  $("asFoot").textContent=`기준일 ${AS_DATE} · 각 사 공식 홈페이지와 보드나라·컴퓨존 등으로 교차 확인한 정보입니다. 센터 이전·운영시간 변경이 있을 수 있으니 방문 전 전화로 확인해 주세요. 같은 제조사라도 유통사에 따라 AS처가 다를 수 있습니다.`;
+}
+const asOpen=()=>{ closeDrawer(); $("asQ").value=""; asRender(); $("asOvl").classList.add("on"); };
+const asClose=()=>$("asOvl").classList.remove("on");
+$("asBtn").onclick=asOpen; $("asX").onclick=asClose;
+$("asOvl").addEventListener("mousedown",e=>{ if(e.target===$("asOvl")) asClose(); });
+$("asQ").oninput=asRender;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") asClose(); });
 
 // 모바일: 메뉴 서랍 · 필터 창
 $("mMenu").onclick=()=>{ document.body.classList.remove("fopen"); document.body.classList.toggle("sbopen"); };
