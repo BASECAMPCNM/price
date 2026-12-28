@@ -104,6 +104,9 @@
   thead tr:first-child th{top:0;height:1.875rem}
   thead tr:nth-child(2) th{top:1.875rem;height:1.5rem;padding:0.125rem 0.5rem;line-height:1.25rem;font-size:0.75rem;font-weight:700;color:var(--thsub);box-shadow:0 1px 0 var(--bd)}
   th.sort{cursor:pointer;user-select:none}
+  .grip{position:absolute;top:0;bottom:0;right:0;width:0.4375rem;cursor:col-resize;z-index:4;touch-action:none}
+  .grip:hover,.grip.on{background:var(--blue);opacity:.45}
+  body.rsz{cursor:col-resize;user-select:none}
   th.sort:hover{background:var(--sorthov)}
   td{padding:0.25rem 0.5rem;border-bottom:1px solid var(--tdbd);white-space:nowrap}
   td.name{text-align:left}
@@ -173,6 +176,7 @@
   .as-f{padding:0.4375rem 0.75rem;border-top:1px solid var(--bd);font-size:0.7rem;color:var(--mut);line-height:1.5}
 
 @media (max-width:768px){
+  .grip{display:none}
   #reloadRail{display:none!important}
   #selSel,#catSel,#makerSel,#stockSel,#expSel,#expLay{max-width:none}
   .exl{border-left:none;margin-left:0;padding-left:0}
@@ -285,7 +289,7 @@
     <table>
       <thead>
         <tr>
-          <th rowspan="2" title="즐겨찾기">★</th>
+          <th rowspan="2" title="즐겨찾기 (더블클릭: 열 너비 모두 처음 상태로)">★</th>
           <th rowspan="2"><input type="checkbox" id="checkAll" title="보이는 제품 모두 선택" /></th>
           <th rowspan="2">카테고리</th>
           <th rowspan="2">제조사</th>
@@ -414,11 +418,15 @@ function fitCols(rows){
   document.body.appendChild(m);
   const nat=[...tb.rows[0].cells].map(td=>td.getBoundingClientRect().width); m.remove();
   const vis=nat.map(w=>w>0.5), sum=a=>a.reduce((x,y)=>x+y,0);
+  V.nat=nat;
   const needV=rows.length*hOneR*u+wrap.querySelector("thead").offsetHeight>wrap.clientHeight-40;
   const W=Math.floor(wrap.offsetWidth-2-(needV?sbw:0))-1;
   const PADS=[0.5,0.3125,0.1875];                       // 칸 좌우 여백(rem): 기본 → 좁게 → 더 좁게
   const calc=(md)=>nat.map((w,k)=>(k===0||!vis[k])?w:w-2*(0.5-PADS[md])*u);
-  let mode=0, ws=calc(0);
+  let mode=0, ws;
+  if(userW){ ws=userW.map((r,k)=>vis[k]?r*u:0); mode=0; }   // 직접 조절한 너비가 있으면 그대로 사용
+  else{
+  ws=calc(0);
   while(sum(ws)>W && mode<2){ mode++; ws=calc(mode); }
   const S=sum(ws);
   if(S>W){
@@ -434,6 +442,7 @@ function fitCols(rows){
   }else{
     const extra=W-S, wt=ws.map((w,k)=>(k<2||!vis[k])?0:w*(k===4?2.5:1)), tw=sum(wt);
     if(tw>0) ws=ws.map((w,k)=>w+extra*wt[k]/tw);
+  }
   }
   let cg=$("cg"); if(!cg){ cg=document.createElement("colgroup"); cg.id="cg"; tbl.prepend(cg); }
   cg.innerHTML=ws.map((w,k)=>`<col${COL_CLS[k]?` class="${COL_CLS[k]}"`:""} style="width:${w.toFixed(2)}px">`).join("");
@@ -999,6 +1008,40 @@ $("asBody").addEventListener("click",async e=>{            // 전화번호: 폰�
   a.textContent=ok?"✓ 번호 복사됨 ("+n+")":"복사 실패"; setTimeout(()=>{ a.textContent=old; },1400);
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") asClose(); });
+
+/* ── 열 너비 직접 조절: 칸 경계선을 드래그(오른쪽으로 끌면 오른쪽으로 넓어짐) · 더블클릭(내용에 맞춤) · ★ 더블클릭(전체 초기화) ── */
+const CW_KEY="bc_cw"; let userW=null;
+try{ const a=JSON.parse(LS.get(CW_KEY)||"null"); if(Array.isArray(a)&&a.length===15&&a.every(x=>typeof x==="number"&&x>=0)) userW=a; }catch(e){}
+const saveCW=()=>LS.set(CW_KEY,userW?JSON.stringify(userW.map(x=>+x.toFixed(3))):"null");
+const curW=()=>{ const u=rootPx(); return [...document.querySelectorAll("#cg col")].map(c=>(parseFloat(c.style.width)||0)/u); };
+function liveW(){
+  const u=rootPx(), cols=[...document.querySelectorAll("#cg col")], tbl=$("wrapBox").querySelector("table"); let sum=0;
+  cols.forEach((c,k)=>{ c.style.width=(userW[k]*u).toFixed(2)+"px"; if(getComputedStyle(c).display!=="none") sum+=userW[k]*u; });
+  tbl.style.width=sum.toFixed(2)+"px";
+}
+(function(){
+  const thead=$("wrapBox").querySelector("thead"), r1=[...thead.rows[0].cells], r2=[...thead.rows[1].cells];
+  const m1=[0,1,2,3,4,5,6,7,8,9,-1,-1,14], m2=[10,11,12,13];
+  const mk=(c,k)=>{ const g=document.createElement("span"); g.className="grip"; g.dataset.k=k; g.title="드래그: 너비 조절 · 더블클릭: 내용에 맞춤"; c.appendChild(g); };
+  r1.forEach((c,i)=>{ if(m1[i]>=0) mk(c,m1[i]); }); r2.forEach((c,i)=>mk(c,m2[i]));
+  let drag=null;
+  thead.addEventListener("pointerdown",e=>{
+    const g=e.target.closest(".grip"); if(!g||e.button) return; e.preventDefault(); e.stopPropagation();
+    if(!document.querySelector("#cg")||!V.rows.length) return;
+    if(!userW) userW=curW();
+    const k=+g.dataset.k; drag={k,x:e.clientX,w:userW[k],g}; g.setPointerCapture(e.pointerId); g.classList.add("on"); document.body.classList.add("rsz");
+  });
+  thead.addEventListener("pointermove",e=>{ if(!drag) return; userW[drag.k]=Math.max(1.5,drag.w+(e.clientX-drag.x)/rootPx()); liveW(); });
+  const end=e=>{ if(!drag) return; drag.g.classList.remove("on"); document.body.classList.remove("rsz"); try{drag.g.releasePointerCapture(e.pointerId);}catch(_){} drag=null; saveCW(); };
+  thead.addEventListener("pointerup",end); thead.addEventListener("pointercancel",end);
+  thead.addEventListener("click",e=>{ if(e.target.closest(".grip")) e.stopPropagation(); },true);
+  thead.addEventListener("dblclick",e=>{
+    const g=e.target.closest(".grip");
+    if(g){ e.stopPropagation(); if(!V.rows.length||!V.nat) return; const u=rootPx(), k=+g.dataset.k; if(!userW) userW=curW();
+      if(V.nat[k]>0.5){ userW[k]=Math.max(1.5,V.nat[k]/u+0.15); saveCW(); liveW(); } return; }
+    if(e.target.closest("th")===thead.rows[0].cells[0]){ userW=null; saveCW(); if(V.rows.length){ fitCols(V.rows); } }
+  });
+})();
 
 // 모바일: 메뉴 서랍 · 필터 창
 $("mMenu").onclick=()=>{ document.body.classList.remove("fopen"); document.body.classList.toggle("sbopen"); };
