@@ -67,7 +67,10 @@
   .card .nm{white-space:pre-line}
   td.note{text-align:left}
   .nmw{display:flex;align-items:center;min-width:0}
-  tr.l2 .nmw{align-items:flex-end}
+  tr.ln .nmw{align-items:flex-end}
+  td .dl{display:block;margin-left:0;line-height:1.1rem}
+  td.note .dl{display:inline-block;margin-left:0.3125rem;line-height:inherit}
+  td .was{display:block;margin:0 0 0.0625rem;line-height:1rem}
   .nmw .nm{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .nmw .cp,.nmw .newb{flex:none}
   td.name,td.ell{overflow:hidden}
@@ -347,7 +350,7 @@
 
 <script>
 /* ════════════════ ▼▼ 설정 구역 (여기만 고치면 됩니다) ▼▼ ════════════════ */
-const VERSION = "V10.5 · 2026-12-29";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
+const VERSION = "V10.6 · 2026-12-29";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3OZmtgUSIHdcVFOqGNyWQBwBYj0jfrDfL3ahhcIhAumBs53o9r8Ac_MToyT5mvCKfLt48J11zEvv2/pub?gid=2038140596&single=true&output=csv";   // 구글 시트 게시 주소
 const AUTO_REFRESH_SEC = 60;                  // 자동 확인 주기(초). 거래처가 화면을 열어 두면 이 간격으로 시트를 다시 확인합니다
 const COMPANY = "(주)베이스캠프씨엔엠";          // 왼쪽 위 회사명
@@ -423,8 +426,8 @@ const dw=(t)=>[...String(t??"")].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?2:1),
 const sbw=(()=>{ const d=document.createElement("div"); d.style.cssText="position:absolute;visibility:hidden;width:100px;height:100px;overflow:scroll"; document.body.appendChild(d); const w=d.offsetWidth-d.clientWidth; d.remove(); return w; })();
 function rowProxy(i){
   const p=[dw(i.카테고리),dw(i.제조사),Math.max(...i.표시.split("\n").map(dw))+(chgOn&&i.chg&&i.chg.nw?6:0),dw(cut20(i.비고))+(ntChg(i)?6:0),dw(i.pcode),dw(i.ncat),dw(i.최종수정)];
-  PRICE_KEYS.forEach(k=>p.push(String(i[k]??"-").length+2+(chgOn&&i.chg&&i.chg.p&&(k in i.chg.p)?9:0)));
-  p.push(dw(i.tag||"")+(chgOn&&i.chg&&i.chg.st!==undefined?8:0));
+  PRICE_KEYS.forEach(k=>p.push(String(i[k]??"-").length+2));
+  p.push(dw(i.tag||""));
   return p;
 }
 function fitCols(rows){
@@ -471,9 +474,11 @@ function fitCols(rows){
   tbl.classList.toggle("pm1",mode===1); tbl.classList.toggle("pm2",mode===2);
   tbl.style.tableLayout="fixed"; tbl.style.minWidth="0"; tbl.style.width=sum(ws).toFixed(2)+"px";
 }
+// 두 줄로 그려지는 줄: 제품명이 두 줄이거나, 가격/재고가 바뀌어 변동 표시(▲▼, 이전 상태)가 아래 줄에 붙는 경우
+const twoL=(i)=>i.표시.includes("\n")||(chgOn&&!!i.chg&&((!!i.chg.p&&Object.keys(i.chg.p).length>0)||i.chg.st!==undefined));
 function vBuild(){
   const root=rootPx(), a=hOneR*root, b=hTwoR*root, n=V.rows.length, P=new Float64Array(n+1);
-  for(let i=0;i<n;i++) P[i+1]=P[i]+(V.rows[i].표시.includes("\n")?b:a);
+  for(let i=0;i<n;i++) P[i+1]=P[i]+(twoL(V.rows[i])?b:a);
   V.P=P;
 }
 function vFirst(y){ let lo=0,hi=V.rows.length-1; while(lo<hi){ const mid=(lo+hi+1)>>1; if(V.P[mid]<=y) lo=mid; else hi=mid-1; } return lo; }
@@ -605,7 +610,7 @@ const favBtn=(i)=>`<button class="fav${isFav(i)?" on":""}" data-id="${esc(i.id)}
 const noteChgTag=(i)=>ntChg(i)?`<span class="dl nw" title="이전 비고: ${esc(i.chg.nt||"(없음)")}">변경</span>`:"";
 
 function rowHtml(i){
-  return `<tr class="${i.soldOut?"soldout":""} ${i.disc?"disc":""} ${hasChg(i)?"chg":""} ${i.표시.includes("\n")?"l2":""}">
+  return `<tr class="${i.soldOut?"soldout":""} ${i.disc?"disc":""} ${hasChg(i)?"chg":""} ${twoL(i)?"l2":""} ${i.표시.includes("\n")?"ln":""}">
     <td class="tdf">${favBtn(i)}</td>
     <td><input type="checkbox" class="rc" data-id="${esc(i.id)}" ${st.sel.has(i.id)?"checked":""}></td>
     <td class="ell" title="${esc(i.카테고리)}">${esc(i.카테고리)}</td>
@@ -748,6 +753,8 @@ function tree(){
   items.forEach(i=>{ if(!t.has(i.카테고리)) t.set(i.카테고리,new Set()); if(i.제조사) t.get(i.카테고리).add(i.제조사); });
   return new Map([...t.entries()].map((e,k)=>[k,e]).sort((a,b)=>catRank(a[1][0])-catRank(b[1][0])||a[0]-b[0]).map(x=>x[1]));
 }
+// 다른 카테고리로 옮기면 검색어를 지워서, 그 카테고리의 제품이 전부 보이게 함
+function clrKw(newCat){ if(newCat!==st.cat && st.kw){ st.kw=""; $("search").value=""; $("search2").value=""; } }
 function buildMenus(){
   const t=tree();
   $("catSel").innerHTML='<option value="ALL">카테고리 전체</option><option value="FAV">★ 즐겨찾기</option>'+[...t.keys()].map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
@@ -769,10 +776,10 @@ function buildMenus(){
     st.open.clear();
     if(isGrp && !wasOpen) st.open.add(cat);
     $("nav").querySelectorAll(".grp").forEach(g=>{ const c=g.querySelector(".cat-btn").dataset.c, o=st.open.has(c); g.classList.toggle("open",o); g.querySelector(".arrow").textContent=o?"▲":"▼"; });
-    st.cat=cat; st.maker="ALL"; st.sortKey=null; st.sortDir=0; render();
+    clrKw(cat); st.cat=cat; st.maker="ALL"; st.sortKey=null; st.sortDir=0; render();
     if(!isGrp) closeDrawer();
   });
-  $("nav").querySelectorAll(".sub-btn").forEach(b=>b.onclick=()=>{ st.cat=b.dataset.c; st.maker=b.dataset.m; st.sortKey=null; st.sortDir=0; render(); closeDrawer(); });
+  $("nav").querySelectorAll(".sub-btn").forEach(b=>b.onclick=()=>{ clrKw(b.dataset.c); st.cat=b.dataset.c; st.maker=b.dataset.m; st.sortKey=null; st.sortDir=0; render(); closeDrawer(); });
 }
 function fillMakerSel(){
   const t=tree();
@@ -899,7 +906,7 @@ $("foot").innerHTML="<b>"+esc(COMPANY)+"</b><br>"+FOOTER_LINES.map(l=>esc(l.repl
   if(sel){ const stl=document.createElement("style"); stl.textContent=sel+"{display:none!important}"; document.head.appendChild(stl); }
 })();
 const closeDrawer=()=>document.body.classList.remove("sbopen");
-$("catSel").onchange=e=>{ st.cat=e.target.value; st.maker="ALL"; st.open.clear(); if(st.cat!=="ALL"&&st.cat!=="FAV") st.open.add(st.cat); buildMenus(); render(); };
+$("catSel").onchange=e=>{ clrKw(e.target.value); st.cat=e.target.value; st.maker="ALL"; st.open.clear(); if(st.cat!=="ALL"&&st.cat!=="FAV") st.open.add(st.cat); buildMenus(); render(); };
 $("makerSel").onchange=e=>{ st.maker=e.target.value; render(); };
 const setKw=(v,src)=>{ st.kw=v; if(src!=="a") $("search").value=v; if(src!=="b") $("search2").value=v; render(); };
 $("search").oninput=e=>setKw(e.target.value,"a");
