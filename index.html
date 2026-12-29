@@ -16,11 +16,11 @@
   body{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",-apple-system,sans-serif;font-weight:500;background:var(--bg);color:var(--tx);display:flex;height:100vh;overflow:hidden}
   .sidebar{width:11.5rem;flex-shrink:0;background:var(--sb);border-right:1px solid var(--sbb);display:flex;flex-direction:column}
   .sidebar.collapsed{width:3rem}
-  .sb-top{background:var(--sb2);border-bottom:1px solid var(--sbb);padding:0.5rem 0.625rem;position:relative}
-  #toggleSb{position:absolute;top:0.4375rem;right:0.5rem}
+  .sb-top{background:var(--sb2);border-bottom:1px solid var(--sbb);padding:0.4375rem 0.625rem 0.4375rem;position:relative}
+  #toggleSb{position:absolute;top:0.3125rem;right:0.375rem;width:1.5rem;height:1.5rem;padding:0;font-size:0.8125rem;line-height:1}
   .co-name{padding-right:2rem}
   .sidebar.collapsed .sb-top{height:auto;display:flex;flex-direction:column;align-items:center;gap:0.3125rem;padding:0.4375rem 0}
-  .sidebar.collapsed #toggleSb{position:static}
+  .sidebar.collapsed #toggleSb{position:static;width:1.75rem;height:1.75rem;font-size:0.875rem}
   #reloadRail{display:none}
   .sidebar.collapsed #reloadRail{display:inline-flex;align-items:center;justify-content:center}
   .co-name{font-weight:800;font-size:0.875rem;color:var(--sbtx);white-space:nowrap}
@@ -51,6 +51,9 @@
   .setbox{margin:0.25rem 0.375rem 0.375rem;border:1px solid var(--ibbd);border-radius:0.5rem;background:var(--panel);padding:0.375rem 0.5rem;font-size:0.7188rem;color:var(--sbtx3)}
   .asbox{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 0.75rem);margin:0.25rem 0.375rem 0;border:1px solid var(--ibbd);border-radius:0.5rem;background:var(--panel);padding:0.25rem 0.5rem;font:inherit;font-size:0.75rem;font-weight:800;color:var(--lk);cursor:pointer;text-align:left}
   .asbox:hover{background:var(--hov)}
+  .rail-b{display:none}
+  .sidebar.collapsed .rail-b{display:flex;flex-direction:column;align-items:center;gap:0.3125rem;padding:0.4375rem 0;border-top:1px solid var(--sbb)}
+  #railAs{font-size:0.6875rem;letter-spacing:-0.02em}
   .set-t{font-weight:800;color:var(--sbtx);margin-bottom:0.125rem}
   .set-r{display:flex;align-items:center;justify-content:space-between;gap:0.25rem;margin-top:0.25rem;font-weight:700}
   .mini{border:1px solid var(--ibbd);background:var(--panel);color:var(--lk);border-radius:0.375rem;padding:0.1875rem 0.5rem;font-size:0.75rem;font-weight:700;cursor:pointer;font-family:inherit}
@@ -78,7 +81,7 @@
   tbody tr.sp:hover{background:none}
   .fsb{display:flex;align-items:center;gap:0.3125rem}
   .fsb span{min-width:2.375rem;text-align:center;font-weight:800}
-  .sb-foot{background:var(--sb2);border-top:1px solid var(--sbb);padding:0.4375rem 0.625rem;font-size:0.6875rem;font-weight:500;line-height:1.45;color:var(--sbtx3)}
+  .sb-foot{white-space:nowrap;overflow:hidden;background:var(--sb2);border-top:1px solid var(--sbb);padding:0.4375rem 0.625rem;font-size:0.6875rem;font-weight:500;line-height:1.45;color:var(--sbtx3)}
   main{flex:1;min-width:0;padding:0.375rem 0.5rem;display:flex;flex-direction:column;gap:0.3125rem}
   .toolbar{background:var(--panel);border:1px solid var(--bd);border-radius:0.5rem;padding:0.25rem 0.4375rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.1875rem 0.5rem;font-size:0.75rem}
   .row{display:flex;flex-wrap:wrap;align-items:center;gap:0.25rem;flex:1 1 auto}
@@ -102,7 +105,8 @@
   table{border-collapse:separate;border-spacing:0;font-size:0.8438rem;font-weight:500;text-align:center;min-width:100%}
   thead th{position:sticky;background:var(--thbg);padding:0.25rem 0.5rem;line-height:1.25rem;font-weight:800;border-bottom:1px solid var(--bd);border-right:1px solid var(--thbd);white-space:nowrap;z-index:1}
   thead tr:first-child th{top:0;height:1.875rem}
-  thead tr:nth-child(2) th{top:1.875rem;height:1.5rem;padding:0.125rem 0.5rem;line-height:1.25rem;font-size:0.75rem;font-weight:700;color:var(--thsub);box-shadow:0 1px 0 var(--bd)}
+  thead th.gd{box-shadow:inset 0 3px 0 #1a73e8}
+  thead th.gn{box-shadow:inset 0 3px 0 #03c75a}
   th.sort{cursor:pointer;user-select:none}
   .grip{position:absolute;top:0;bottom:0;right:0;width:0.4375rem;cursor:col-resize;z-index:4;touch-action:none}
   .grip:hover,.grip.on{background:var(--blue);opacity:.45}
@@ -158,8 +162,15 @@
   .cnote.pc{background:var(--chgbg);border-radius:0.375rem;padding:0.25rem 0.5rem}
   .clk{display:flex;flex-wrap:wrap;gap:0.375rem 0.75rem;margin-top:0.5rem;font-size:0.75rem;align-items:center;color:var(--mut)}
 
-  #asOvl{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:0.75rem}
-  #asOvl.on{display:flex}
+  #asOvl,#popOvl{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:0.75rem}
+  #asOvl.on,#popOvl.on{display:flex}
+  .aspop.narrow{width:min(22rem,100%)}
+  .as-b.pb{display:block}
+  #popX{margin-left:auto;font-size:1.125rem;line-height:1}
+  #popBody .setbox{margin:0;border:none;background:transparent;padding:0.125rem 0;font-size:0.875rem;color:var(--tx)}
+  #popBody .mini{padding:0.375rem 0.75rem;font-size:0.8125rem}
+  #popBody .set-r{margin-top:0.625rem}
+  .pi div{padding:0.1875rem 0;font-size:0.875rem}.pi b{font-size:1rem;color:var(--lk)}
   .aspop{background:var(--panel);color:var(--tx);border:1px solid var(--bd);border-radius:0.75rem;width:min(64rem,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 1rem 3rem rgba(0,0,0,.4)}
   .as-h{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;border-bottom:1px solid var(--bd)}
   .as-h b{font-size:0.9375rem;font-weight:800;white-space:nowrap}
@@ -226,12 +237,16 @@
   <nav id="nav"></nav>
   <button class="asbox" id="asBtn" title="제조사별 AS 정보"><span>AS정보</span><span>▸</span></button>
   <div class="setbox" id="setbox">
-    <div class="set-t">⚙ 설정</div>
     <div class="set-r"><span>화면</span><button class="mini" id="themeBtn">🌙 다크 모드</button></div>
     <div class="set-r"><span>글자 크기</span><span id="fsVal" title="누르면 100%로 되돌립니다">100%</span></div>
     <div class="fs-line"><button class="mini" id="fsDn" title="1% 작게">−</button><input type="range" id="fsRange" min="50" max="150" step="1" value="100" aria-label="글자 크기"><button class="mini" id="fsUp" title="1% 크게">+</button></div>
   </div>
   <div class="sb-foot" id="foot"></div>
+  <div class="rail-b">
+    <button class="icon-btn" id="railAs" title="AS정보">AS</button>
+    <button class="icon-btn" id="railSet" title="설정 (다크 모드 · 글자 크기)">⚙</button>
+    <button class="icon-btn" id="railInfo" title="회사 정보">ⓘ</button>
+  </div>
 </aside>
 
 <main>
@@ -289,21 +304,22 @@
     <table>
       <thead>
         <tr>
-          <th rowspan="2" title="즐겨찾기 (더블클릭: 열 너비 모두 처음 상태로)">★</th>
-          <th rowspan="2"><input type="checkbox" id="checkAll" title="보이는 제품 모두 선택" /></th>
-          <th rowspan="2">카테고리</th>
-          <th rowspan="2">제조사</th>
-          <th rowspan="2">제품명</th>
-          <th rowspan="2" class="sort" data-k="재고">재고 <span></span></th>
-          <th rowspan="2" class="sort h-공급가" data-k="공급가">공급가 <span></span></th>
-          <th rowspan="2" class="sort h-카드가" data-k="카드가">카드가 <span></span></th>
-          <th rowspan="2" class="sort h-등재가" data-k="등재가">등재가 <span></span></th>
-          <th rowspan="2" class="h-비고">비고</th>
-          <th colspan="2" class="h-다나와">다나와</th>
-          <th colspan="2" class="h-네이버">네이버</th>
-          <th rowspan="2" class="sort h-최종수정" data-k="최종수정">최종수정 <span></span></th>
+          <th title="즐겨찾기 (더블클릭: 열 너비 모두 처음 상태로)">★</th>
+          <th><input type="checkbox" id="checkAll" title="보이는 제품 모두 선택" /></th>
+          <th>카테고리</th>
+          <th>제조사</th>
+          <th>제품명</th>
+          <th class="sort" data-k="재고">재고 <span></span></th>
+          <th class="sort h-공급가" data-k="공급가">공급가 <span></span></th>
+          <th class="sort h-카드가" data-k="카드가">카드가 <span></span></th>
+          <th class="sort h-등재가" data-k="등재가">등재가 <span></span></th>
+          <th class="h-비고">비고</th>
+          <th class="h-다나와 gd" title="다나와 CODE">CODE</th>
+          <th class="h-다나와 gd" title="다나와 링크">링크</th>
+          <th class="h-네이버 gn" title="네이버 카탈로그 CODE">CODE</th>
+          <th class="h-네이버 gn" title="네이버 링크">링크</th>
+          <th class="sort h-최종수정" data-k="최종수정">최종수정 <span></span></th>
         </tr>
-        <tr><th class="h-다나와">CODE</th><th class="h-다나와">링크</th><th class="h-네이버">CODE</th><th class="h-네이버">링크</th></tr>
       </thead>
       <tbody id="tbody"><tr><td colspan="15" class="msg">구글 시트 데이터를 불러오는 중입니다…</td></tr></tbody>
     </table>
@@ -317,6 +333,12 @@
     <div class="as-f" id="asFoot"></div>
   </div>
 </div>
+<div id="popOvl" role="dialog" aria-modal="true">
+  <div class="aspop narrow">
+    <div class="as-h"><b id="popT"></b><button class="icon-btn" id="popX" title="닫기">✕</button></div>
+    <div class="as-b pb" id="popBody"></div>
+  </div>
+</div>
 <div id="mbar">
   <button class="btn" id="mMenu">☰ 메뉴</button>
   <input id="search2" type="search" placeholder="제품명 검색" />
@@ -325,7 +347,7 @@
 
 <script>
 /* ════════════════ ▼▼ 설정 구역 (여기만 고치면 됩니다) ▼▼ ════════════════ */
-const VERSION = "V10.4 · 2026-12-28";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
+const VERSION = "V10.5 · 2026-12-29";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3OZmtgUSIHdcVFOqGNyWQBwBYj0jfrDfL3ahhcIhAumBs53o9r8Ac_MToyT5mvCKfLt48J11zEvv2/pub?gid=2038140596&single=true&output=csv";   // 구글 시트 게시 주소
 const AUTO_REFRESH_SEC = 60;                  // 자동 확인 주기(초). 거래처가 화면을 열어 두면 이 간격으로 시트를 다시 확인합니다
 const COMPANY = "(주)베이스캠프씨엔엠";          // 왼쪽 위 회사명
@@ -870,12 +892,11 @@ function exportExcel(){
 
 $("version").textContent="버전: "+VERSION.split("·")[0].trim();
 $("coName").textContent=COMPANY; document.title=COMPANY+" - 거래처 단가표";
-$("foot").innerHTML="<b>"+esc(COMPANY)+"</b><br>"+FOOTER_LINES.map(esc).join("<br>");
+$("foot").innerHTML="<b>"+esc(COMPANY)+"</b><br>"+FOOTER_LINES.map(l=>esc(l.replace(/^메신저\s*/,"✉ "))).join("<br>");
 (()=>{ // 숨길 열 처리
   const hide=Object.keys(SHOW).filter(k=>!SHOW[k]);
   const sel=hide.map(k=>".h-"+k).join(",");
   if(sel){ const stl=document.createElement("style"); stl.textContent=sel+"{display:none!important}"; document.head.appendChild(stl); }
-  if(!SHOW.다나와 && !SHOW.네이버) document.querySelector("thead tr:nth-child(2)").style.display="none";
 })();
 const closeDrawer=()=>document.body.classList.remove("sbopen");
 $("catSel").onchange=e=>{ st.cat=e.target.value; st.maker="ALL"; st.open.clear(); if(st.cat!=="ALL"&&st.cat!=="FAV") st.open.add(st.cat); buildMenus(); render(); };
@@ -1020,10 +1041,9 @@ function liveW(){
   tbl.style.width=sum.toFixed(2)+"px";
 }
 (function(){
-  const thead=$("wrapBox").querySelector("thead"), r1=[...thead.rows[0].cells], r2=[...thead.rows[1].cells];
-  const m1=[0,1,2,3,4,5,6,7,8,9,-1,-1,14], m2=[10,11,12,13];
+  const thead=$("wrapBox").querySelector("thead"), r1=[...thead.rows[0].cells];
   const mk=(c,k)=>{ const g=document.createElement("span"); g.className="grip"; g.dataset.k=k; g.title="드래그: 너비 조절 · 더블클릭: 내용에 맞춤"; c.appendChild(g); };
-  r1.forEach((c,i)=>{ if(m1[i]>=0) mk(c,m1[i]); }); r2.forEach((c,i)=>mk(c,m2[i]));
+  r1.forEach((c,i)=>mk(c,i));
   let drag=null;
   thead.addEventListener("pointerdown",e=>{
     const g=e.target.closest(".grip"); if(!g||e.button) return; e.preventDefault(); e.stopPropagation();
@@ -1042,6 +1062,16 @@ function liveW(){
     if(e.target.closest("th")===thead.rows[0].cells[0]){ userW=null; saveCW(); if(V.rows.length){ fitCols(V.rows); } }
   });
 })();
+
+/* ── 설정 · 회사 정보 팝업 (왼쪽 메뉴를 접었을 때 아래쪽 아이콘으로 열기) ── */
+function openPop(title,fill){ closeDrawer(); $("popT").textContent=title; $("popBody").innerHTML=""; fill($("popBody")); $("popOvl").classList.add("on"); }
+function closePop(){ if($("setbox").parentNode===$("popBody")) $("sidebar").insertBefore($("setbox"),$("foot")); $("popOvl").classList.remove("on"); }
+$("railAs").onclick=asOpen;
+$("railSet").onclick=()=>openPop("설정",b=>b.appendChild($("setbox")));
+$("railInfo").onclick=()=>openPop(COMPANY,b=>{ b.innerHTML='<div class="pi">'+FOOTER_LINES.map(l=>`<div>${esc(l)}</div>`).join("")+`<div style="color:var(--mut);font-size:.75rem">${esc(VERSION)}</div></div>`; });
+$("popX").onclick=closePop;
+$("popOvl").addEventListener("mousedown",e=>{ if(e.target===$("popOvl")) closePop(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closePop(); });
 
 // 모바일: 메뉴 서랍 · 필터 창
 $("mMenu").onclick=()=>{ document.body.classList.remove("fopen"); document.body.classList.toggle("sbopen"); };
