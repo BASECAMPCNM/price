@@ -111,6 +111,12 @@
   thead th.gd{box-shadow:inset 0 3px 0 #1a73e8}
   thead th.gn{box-shadow:inset 0 3px 0 #03c75a}
   th.sort{cursor:pointer;user-select:none}
+  .hcw{position:relative}
+  .hcp{display:none;position:absolute;top:calc(100% + 0.25rem);left:0;z-index:70;background:var(--panel);color:var(--tx);border:1px solid var(--bd);border-radius:0.5rem;padding:0.375rem 0.625rem;box-shadow:0 0.5rem 1.5rem rgba(0,0,0,.25);min-width:11.5rem;max-height:75vh;overflow:auto;font-size:0.78rem}
+  .hcp.on{display:block}
+  .hcp .hh{display:flex;gap:0.625rem;border-bottom:1px solid var(--bd);padding-bottom:0.3125rem;margin-bottom:0.25rem}
+  .hcp .hh a{color:var(--lk);cursor:pointer;font-weight:700}
+  .hcp label{display:flex;gap:0.4375rem;align-items:center;padding:0.1875rem 0;cursor:pointer;white-space:nowrap}
   .grip{position:absolute;top:0;bottom:0;right:0;width:0.4375rem;cursor:col-resize;z-index:4;touch-action:none}
   .grip:hover,.grip.on{background:var(--blue);opacity:.45}
   body.rsz{cursor:col-resize;user-select:none}
@@ -190,7 +196,7 @@
   .as-f{padding:0.4375rem 0.75rem;border-top:1px solid var(--bd);font-size:0.7rem;color:var(--mut);line-height:1.5}
 
 @media (max-width:768px){
-  .grip{display:none}
+  .grip,#hcWrap{display:none}
   #reloadRail{display:none!important}
   #selSel,#catSel,#makerSel,#stockSel,#expSel,#expLay{max-width:none}
   .exl{border-left:none;margin-left:0;padding-left:0}
@@ -268,6 +274,7 @@
         <option value="in">판매중</option>
         <option value="out">품절</option>
       </select>
+      <span class="hcw" id="hcWrap"><button class="btn" id="hcBtn" title="표에 보일 항목 고르기">보기 항목 ▾</button><div class="hcp" id="hcPanel"></div></span>
       <button class="btn" id="resetBtn">필터 초기화</button>
       <input id="search" type="text" placeholder="제품명·제조사·다나와 PCODE·네이버 카탈로그 검색" />
       <span class="lbl exl">엑셀</span>
@@ -350,7 +357,7 @@
 
 <script>
 /* ════════════════ ▼▼ 설정 구역 (여기만 고치면 됩니다) ▼▼ ════════════════ */
-const VERSION = "V10.6 · 2026-12-29";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
+const VERSION = "V10.7 · 2026-12-30";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3OZmtgUSIHdcVFOqGNyWQBwBYj0jfrDfL3ahhcIhAumBs53o9r8Ac_MToyT5mvCKfLt48J11zEvv2/pub?gid=2038140596&single=true&output=csv";   // 구글 시트 게시 주소
 const AUTO_REFRESH_SEC = 60;                  // 자동 확인 주기(초). 거래처가 화면을 열어 두면 이 간격으로 시트를 다시 확인합니다
 const COMPANY = "(주)베이스캠프씨엔엠";          // 왼쪽 위 회사명
@@ -425,7 +432,7 @@ const dw=(t)=>[...String(t??"")].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?2:1),
    ② 넘치면 칸 안쪽 여백 → 비고 → 카테고리 → 제조사 → 제품명 순서로 줄입니다. (줄어든 글자는 …로 표시, 마우스를 올리면 전체 내용) */
 const sbw=(()=>{ const d=document.createElement("div"); d.style.cssText="position:absolute;visibility:hidden;width:100px;height:100px;overflow:scroll"; document.body.appendChild(d); const w=d.offsetWidth-d.clientWidth; d.remove(); return w; })();
 function rowProxy(i){
-  const p=[dw(i.카테고리),dw(i.제조사),Math.max(...i.표시.split("\n").map(dw))+(chgOn&&i.chg&&i.chg.nw?6:0),dw(cut20(i.비고))+(ntChg(i)?6:0),dw(i.pcode),dw(i.ncat),dw(i.최종수정)];
+  const p=[dw(i.카테고리),dw(i.제조사),Math.max(...i.표시.split("\n").map(dw))+(chgShow&&i.chg&&i.chg.nw?6:0),dw(cut20(i.비고))+(ntChg(i)?6:0),dw(i.pcode),dw(i.ncat),dw(i.최종수정)];
   PRICE_KEYS.forEach(k=>p.push(String(i[k]??"-").length+2));
   p.push(dw(i.tag||""));
   return p;
@@ -475,7 +482,7 @@ function fitCols(rows){
   tbl.style.tableLayout="fixed"; tbl.style.minWidth="0"; tbl.style.width=sum(ws).toFixed(2)+"px";
 }
 // 두 줄로 그려지는 줄: 제품명이 두 줄이거나, 가격/재고가 바뀌어 변동 표시(▲▼, 이전 상태)가 아래 줄에 붙는 경우
-const twoL=(i)=>i.표시.includes("\n")||(chgOn&&!!i.chg&&((!!i.chg.p&&Object.keys(i.chg.p).length>0)||i.chg.st!==undefined));
+const twoL=(i)=>i.표시.includes("\n")||(chgShow&&!!i.chg&&((!!i.chg.p&&Object.keys(i.chg.p).length>0)||i.chg.st!==undefined));
 function vBuild(){
   const root=rootPx(), a=hOneR*root, b=hTwoR*root, n=V.rows.length, P=new Float64Array(n+1);
   for(let i=0;i<n;i++) P[i+1]=P[i]+(twoL(V.rows[i])?b:a);
@@ -541,9 +548,9 @@ let byId=new Map();
 /* ── 🔔 변동 표시: 지난 방문 때 본 화면과 지금을 비교 ──
    - 마지막으로 본 내용은 브라우저에 저장(bc_snap). 같은 탭에서 새로고침해도 처음 비교 기준(bc_base)을 유지합니다.
    - 신규 제품 / 재고 상태 / 공급가·카드가·등재가 / 비고가 달라진 제품을 표시합니다. */
-let base=null, baseInit=false, chgOn=LS.get("bc_chg")!=="off";
+let base=null, baseInit=false, chgOn=LS.get("bc_chg")!=="off", chgShow=false;   // chgShow: 변동사항 화면에서만 표 안에 변동 표시(▲▼ 등)를 그림
 const PRICE_KEYS=["공급가","카드가","등재가"];
-const hasChg=(i)=>chgOn&&!!i.chg;
+const hasChg=(i)=>chgShow&&!!i.chg;
 function snapNow(){ return {t:Date.now(), d:items.map(i=>[i.key,statusOf(i),i.공급가,i.카드가,i.등재가,i.비고])}; }
 function parseSnap(s){ try{ const o=JSON.parse(s); return o&&Array.isArray(o.d)?o:null; }catch(e){ return null; } }
 function computeChanges(){
@@ -578,30 +585,30 @@ function chgSummary(){
 const pad2=(n)=>String(n).padStart(2,"0");
 const fmtT=(t)=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 function renderBar(){
-  const el=$("chgBar");
+  const el=$("chgBar"); el.style.display=st.cat==="CHG"?"":"none"; if(st.cat!=="CHG") return;
   if(!chgOn){ el.innerHTML=`<span class="cb-t">변동 표시가 꺼져 있습니다.</span><button class="btn" data-a="on">변동 표시 켜기</button>`; return; }
   if(!base){ el.innerHTML=`<span class="cb-t">📌 이전에 보신 기록이 없습니다. 지금 화면을 기록했으니 <b>다음 방문부터</b> 변동된 제품이 표시됩니다.</span><button class="btn" data-a="off">변동 표시 끄기</button>`; return; }
   const c=chgSummary();
   if(!c.all){ el.innerHTML=`<span class="cb-t">✅ <b>${fmtT(base.t)}</b> 이후 변동된 제품이 없습니다.</span><button class="btn" data-a="off">변동 표시 끄기</button>`; return; }
   el.innerHTML=`<span class="cb-t">🔔 <b>${fmtT(base.t)}</b> 이후 변동 <b>${c.all}개</b> — 신규 ${c.nw} · 재고 ${c.st} · 가격 ${c.p} · 비고 ${c.nt} <span class="cb-lg">(<span class="u">▲인상</span> / <span class="d">▼인하</span>)</span></span>`+
-    `<button class="btn" data-a="only">${st.chgOnly?"전체 제품 보기":"변동 제품만 보기"}</button><button class="btn" data-a="ack">확인 완료</button><button class="btn" data-a="off">변동 표시 끄기</button>`;
+    `<button class="btn" data-a="ack">확인 완료</button><button class="btn" data-a="off">변동 표시 끄기</button>`;
 }
 const ko=(n)=>n.toLocaleString("ko-KR");
 function dlt(i,k){
-  if(!chgOn||!i.chg||!i.chg.p||!(k in i.chg.p)) return "";
+  if(!chgShow||!i.chg||!i.chg.p||!(k in i.chg.p)) return "";
   const o=i.chg.p[k], n=i[k];
   if(o==null||n==null) return `<span class="dl nw" title="이전: ${o==null?"-":ko(o)}">변경</span>`;
   const d=n-o;
   return `<span class="dl ${d>0?"up":"dn"}" title="이전 ${ko(o)}원">${d>0?"▲":"▼"}${ko(Math.abs(d))}</span>`;
 }
-const pcCls=(i,k)=>chgOn&&i.chg&&i.chg.p&&(k in i.chg.p)?" pc":"";
+const pcCls=(i,k)=>chgShow&&i.chg&&i.chg.p&&(k in i.chg.p)?" pc":"";
 // 비고는 표에서 최대 20글자까지만 보이고, 넘으면 ... 표시 (마우스를 올리면 전체 내용)
 const cut20=(t)=>{ const a=[...String(t)]; return a.length>20?a.slice(0,20).join("")+"...":String(t); };
-const ntChg=(i)=>chgOn&&i.chg&&i.chg.nt!==undefined;
+const ntChg=(i)=>chgShow&&i.chg&&i.chg.nt!==undefined;
 const CP_ICON='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
-const stockHtml=(i)=>`${chgOn&&i.chg&&i.chg.st!==undefined?`<span class="was" title="이전 재고 상태">${esc(i.chg.st)}→</span>`:""}<span class="badge ${i.soldOut?"out":"in"}">${esc(i.soldOut?(i.tag||"품절"):"판매중")}</span>`;
+const stockHtml=(i)=>`${chgShow&&i.chg&&i.chg.st!==undefined?`<span class="was" title="이전 재고 상태">${esc(i.chg.st)}→</span>`:""}<span class="badge ${i.soldOut?"out":"in"}">${esc(i.soldOut?(i.tag||"품절"):"판매중")}</span>`;
 const nameHtml=(i,card)=>{
-  const nw=chgOn&&i.chg&&i.chg.nw?'<span class="newb">NEW</span>':"";
+  const nw=chgShow&&i.chg&&i.chg.nw?'<span class="newb">NEW</span>':"";
   const nm=`<span class="nm" title="${esc(i.제품명)}">${esc(i.표시)}</span>`;
   const cp=`<button class="cp" data-id="${esc(i.id)}" title="제품명 복사" aria-label="제품명 복사">${CP_ICON}</button>`;
   return card?nw+nm+cp:`<div class="nmw">${nw}${nm}${cp}</div>`;
@@ -757,8 +764,9 @@ function tree(){
 function clrKw(newCat){ if(newCat!==st.cat && st.kw){ st.kw=""; $("search").value=""; $("search2").value=""; } }
 function buildMenus(){
   const t=tree();
-  $("catSel").innerHTML='<option value="ALL">카테고리 전체</option><option value="FAV">★ 즐겨찾기</option>'+[...t.keys()].map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
+  $("catSel").innerHTML='<option value="ALL">카테고리 전체</option><option value="CHG">🔔 변동사항</option><option value="FAV">★ 즐겨찾기</option>'+[...t.keys()].map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
   let html=`<button class="cat-btn" data-c="ALL" data-m="ALL"><span class="cat-left"><span class="cat-icon">${ICON.DEFAULT}</span><span class="cat-label">전체 제품</span></span></button>`;
+  html+=`<button class="cat-btn" data-c="CHG" data-m="ALL" title="지난 방문 이후 바뀐 제품"><span class="cat-left"><span class="cat-icon">🔔</span><span class="cat-label">변동사항</span></span><span class="favcnt" id="chgCnt"></span></button>`;
   html+=`<button class="cat-btn" data-c="FAV" data-m="ALL"><span class="cat-left"><span class="cat-icon fav-ic">★</span><span class="cat-label">즐겨찾기</span></span><span class="favcnt" id="favCnt"></span></button>`;
   t.forEach((set,cat)=>{
     const open=st.open.has(cat);
@@ -770,7 +778,7 @@ function buildMenus(){
   });
   $("nav").innerHTML=html;
   $("nav").querySelectorAll(".cat-btn").forEach(b=>b.onclick=()=>{
-    const cat=b.dataset.c, isGrp=cat!=="ALL"&&cat!=="FAV";
+    const cat=b.dataset.c, isGrp=cat!=="ALL"&&cat!=="FAV"&&cat!=="CHG";
     // 한 번에 한 카테고리만 펼침: 다른 카테고리를 누르면 이전 것은 접힘 (같은 것을 다시 누르면 접힘)
     const wasOpen=st.open.has(cat);
     st.open.clear();
@@ -783,7 +791,7 @@ function buildMenus(){
 }
 function fillMakerSel(){
   const t=tree();
-  const makers=(st.cat==="ALL"||st.cat==="FAV") ? [...new Set(items.filter(i=>st.cat!=="FAV"||isFav(i)).map(i=>i.제조사).filter(Boolean))] : [...(t.get(st.cat)||[])];
+  const makers=(st.cat==="ALL"||st.cat==="FAV"||st.cat==="CHG") ? [...new Set(items.filter(i=>st.cat==="FAV"?isFav(i):st.cat==="CHG"?(chgOn&&!!i.chg):true).map(i=>i.제조사).filter(Boolean))] : [...(t.get(st.cat)||[])];
   $("makerSel").innerHTML='<option value="ALL">제조사 전체</option>'+makers.sort().map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
   $("makerSel").value = makers.includes(st.maker) ? st.maker : "ALL";
 }
@@ -791,11 +799,11 @@ function fillMakerSel(){
 function visibleRows(){
   const words=st.kw.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let rows=items.filter(i=>
-    (st.cat==="ALL"||(st.cat==="FAV"?isFav(i):i.카테고리===st.cat)) &&
+    (st.cat==="ALL"||(st.cat==="FAV"?isFav(i):st.cat==="CHG"?(chgOn&&!!i.chg):i.카테고리===st.cat)) &&
     (st.maker==="ALL"||i.제조사===st.maker) &&
     (st.stock==="all"||(st.stock==="in"?!i.soldOut:i.soldOut)) &&
     (!st.onlySel||st.sel.has(i.id)) &&
-    (!st.chgOnly||hasChg(i)) &&
+    (!st.chgOnly||(chgOn&&!!i.chg)) &&
     (!words.length || (h=>words.every(w=>h.includes(w)))([i.카테고리,i.제조사,i.제품명,i.비고,i.pcode,i.ncat].join(" ").replace(/\s+/g," ").toLowerCase()))
   );
   if(st.sortKey&&st.sortDir){
@@ -810,6 +818,7 @@ function visibleRows(){
 const countText=(list,prefix)=>{ const out=list.filter(i=>i.soldOut).length; return `${prefix} ${list.length.toLocaleString("ko-KR")}개 · 판매중 ${(list.length-out).toLocaleString("ko-KR")} · 품절 ${out.toLocaleString("ko-KR")}`; };
 
 function render(){
+  chgShow=chgOn&&st.cat==="CHG";
   fillMakerSel();
   $("catSel").value=st.cat;
   $("stockSel").value=st.stock;
@@ -820,6 +829,7 @@ function render(){
   $("nav").querySelectorAll(".sub-btn").forEach(b=>b.classList.toggle("active",b.dataset.c===st.cat&&b.dataset.m===st.maker));
   document.querySelectorAll("th.sort").forEach(th=>th.querySelector("span").textContent = th.dataset.k===st.sortKey ? (st.sortDir===1?"▲":st.sortDir===2?"▼":"⇅") : "⇅");
   const fc=$("favCnt"); if(fc) fc.textContent=items.filter(isFav).length||"";
+  const cc=$("chgCnt"); if(cc) cc.textContent=chgOn?(items.filter(i=>i.chg).length||""):"";
 
   const rows=visibleRows();
   const filtered = st.cat!=="ALL"||st.maker!=="ALL"||st.kw.trim()||st.stock!=="all"||st.onlySel||st.chgOnly;
@@ -848,21 +858,27 @@ function render(){
 
 // 엑셀 열 정의 (SHOW 설정에서 끈 열은 자동으로 빠집니다)
 const statusOf=(i)=>i.soldOut?(i.tag||"품절"):"판매중";
-const XCOLS=[
-  {h:"카테고리",v:i=>i.카테고리},
-  {h:"제조사",v:i=>i.제조사},
-  {h:"제품명",v:i=>i.제품명},
-  {h:"재고",v:statusOf},
-  {h:"공급가",v:i=>i.공급가,n:1,s:"공급가"},
-  {h:"카드가",v:i=>i.카드가,n:1,s:"카드가"},
-  {h:"등재가",v:i=>i.등재가,n:1,s:"등재가"},
-  {h:"비고",v:i=>i.비고,s:"비고"},
-  {h:"다나와 PCODE",v:i=>i.pcode,s:"다나와"},
-  {h:"다나와 링크",v:i=>i.dLink,l:1,s:"다나와"},
-  {h:"네이버 카탈로그",v:i=>i.ncat,s:"네이버"},
-  {h:"네이버 링크",v:i=>i.nLink,l:1,s:"네이버"},
-  {h:"최종수정",v:i=>i.최종수정,s:"최종수정"}
-].filter(c=>!c.s||SHOW[c.s]);
+const HC_KEY="bc_hc";
+const PICK=["즐겨찾기","선택","카테고리","제조사","제품명","재고","공급가","카드가","등재가","비고","다나와 CODE","다나와 링크","네이버 CODE","네이버 링크","최종수정"];
+const hc=new Set((()=>{ try{ const a=JSON.parse(LS.get(HC_KEY)||"[]"); return Array.isArray(a)?a.filter(n=>PICK.includes(n)):[]; }catch(e){ return []; } })());
+const XALL=[
+  {pk:"카테고리",h:"카테고리",v:i=>i.카테고리},
+  {pk:"제조사",h:"제조사",v:i=>i.제조사},
+  {pk:"제품명",h:"제품명",v:i=>i.제품명},
+  {pk:"재고",h:"재고",v:statusOf},
+  {pk:"공급가",h:"공급가",v:i=>i.공급가,n:1,s:"공급가"},
+  {pk:"카드가",h:"카드가",v:i=>i.카드가,n:1,s:"카드가"},
+  {pk:"등재가",h:"등재가",v:i=>i.등재가,n:1,s:"등재가"},
+  {pk:"비고",h:"비고",v:i=>i.비고,s:"비고"},
+  {pk:"다나와 CODE",h:"다나와 PCODE",v:i=>i.pcode,s:"다나와"},
+  {pk:"다나와 링크",h:"다나와 링크",v:i=>i.dLink,l:1,s:"다나와"},
+  {pk:"네이버 CODE",h:"네이버 카탈로그",v:i=>i.ncat,s:"네이버"},
+  {pk:"네이버 링크",h:"네이버 링크",v:i=>i.nLink,l:1,s:"네이버"},
+  {pk:"최종수정",h:"최종수정",v:i=>i.최종수정,s:"최종수정"}
+];
+const XCOLS=[];   // 엑셀로 나가는 열 = SHOW 설정 + 화면에서 고른 보기 항목
+function refreshX(){ XCOLS.length=0; XALL.filter(c=>(!c.s||SHOW[c.s])&&!hc.has(c.pk)).forEach(c=>XCOLS.push(c)); if(!XCOLS.length) XCOLS.push(XALL.find(c=>c.pk==="제품명")); }
+refreshX();
 const dispW=(t)=>[...String(t??"")].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?2:1),0);   // 한글 2칸, 영문·숫자 1칸
 
 function makeSheet(list){
@@ -906,7 +922,7 @@ $("foot").innerHTML="<b>"+esc(COMPANY)+"</b><br>"+FOOTER_LINES.map(l=>esc(l.repl
   if(sel){ const stl=document.createElement("style"); stl.textContent=sel+"{display:none!important}"; document.head.appendChild(stl); }
 })();
 const closeDrawer=()=>document.body.classList.remove("sbopen");
-$("catSel").onchange=e=>{ clrKw(e.target.value); st.cat=e.target.value; st.maker="ALL"; st.open.clear(); if(st.cat!=="ALL"&&st.cat!=="FAV") st.open.add(st.cat); buildMenus(); render(); };
+$("catSel").onchange=e=>{ clrKw(e.target.value); st.cat=e.target.value; st.maker="ALL"; st.open.clear(); if(st.cat!=="ALL"&&st.cat!=="FAV"&&st.cat!=="CHG") st.open.add(st.cat); buildMenus(); render(); };
 $("makerSel").onchange=e=>{ st.maker=e.target.value; render(); };
 const setKw=(v,src)=>{ st.kw=v; if(src!=="a") $("search").value=v; if(src!=="b") $("search2").value=v; render(); };
 $("search").oninput=e=>setKw(e.target.value,"a");
@@ -1079,6 +1095,37 @@ $("railInfo").onclick=()=>openPop(COMPANY,b=>{ b.innerHTML='<div class="pi">'+FO
 $("popX").onclick=closePop;
 $("popOvl").addEventListener("mousedown",e=>{ if(e.target===$("popOvl")) closePop(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closePop(); });
+
+/* ── 보기 항목: 표에서 볼 열을 직접 고르기 (화면 + 엑셀에 같이 적용) ── */
+function applyHC(){
+  let st_=$("hcStyle"); if(!st_){ st_=document.createElement("style"); st_.id="hcStyle"; document.head.appendChild(st_); }
+  st_.textContent=PICK.map((n,k)=>hc.has(n)?`table th:nth-child(${k+1}),table td:not([colspan]):nth-child(${k+1}),#cg col:nth-child(${k+1}){display:none}`:"").join("\n");
+  refreshX();
+}
+function hcSet(list){
+  hc.clear(); list.forEach(n=>hc.add(n)); LS.set(HC_KEY,JSON.stringify([...hc]));
+  userW=null; saveCW();                       // 직접 조절한 너비는 버리고, 남은 열만 자동으로 맞춤
+  applyHC(); hcDraw(); fitDirty=true; render();
+}
+function hcDraw(){
+  $("hcPanel").innerHTML='<div class="hh"><a data-a="all">모두 보기</a><a data-a="none">모두 해제</a><a data-a="w">너비 처음대로</a></div>'+PICK.map(n=>`<label><input type="checkbox" data-n="${n}" ${hc.has(n)?"":"checked"}> ${n}</label>`).join("");
+  $("hcBtn").textContent=hc.size?`보기 항목 (${PICK.length-hc.size}/${PICK.length}) ▾`:"보기 항목 ▾";
+}
+$("hcBtn").onclick=e=>{ e.stopPropagation(); hcDraw(); $("hcPanel").classList.toggle("on"); };
+$("hcPanel").addEventListener("click",e=>{
+  e.stopPropagation();
+  const a=e.target.closest("[data-a]");
+  if(a){ if(a.dataset.a==="all") hcSet([]); else if(a.dataset.a==="none") hcSet(PICK.filter(n=>n!=="제품명")); else { userW=null; saveCW(); fitDirty=true; render(); } return; }
+});
+$("hcPanel").addEventListener("change",e=>{
+  const c=e.target.closest("[data-n]"); if(!c) return; const next=new Set(hc);
+  if(c.checked) next.delete(c.dataset.n); else next.add(c.dataset.n);
+  if(next.size>=PICK.length){ c.checked=true; alert("항목은 하나 이상 보여야 합니다."); return; }
+  hcSet([...next]); $("hcPanel").classList.add("on");
+});
+document.addEventListener("click",e=>{ if(!e.target.closest("#hcWrap")) $("hcPanel").classList.remove("on"); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("hcPanel").classList.remove("on"); });
+applyHC(); hcDraw();
 
 // 모바일: 메뉴 서랍 · 필터 창
 $("mMenu").onclick=()=>{ document.body.classList.remove("fopen"); document.body.classList.toggle("sbopen"); };
