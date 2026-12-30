@@ -308,7 +308,6 @@
     </div>
   </div>
 
-  <div class="chgbar" id="chgBar"></div>
 
   <div class="wrap" id="wrapBox">
     <table>
@@ -492,7 +491,7 @@ function vFirst(y){ let lo=0,hi=V.rows.length-1; while(lo<hi){ const mid=(lo+hi+
 const spRow=(h)=>`<tr class="sp"><td colspan="15" style="height:${h}px"></td></tr>`;
 function vPaint(force,anc){
   const wrap=$("wrapBox"), tb=$("tbody"), n=V.rows.length;
-  if(!n){ tb.innerHTML=`<tr><td colspan="15" class="msg">조건에 맞는 제품이 없습니다. [필터 초기화]를 눌러 주세요.</td></tr>`; V.s=V.e=0; return; }
+  if(!n){ tb.innerHTML=`<tr><td colspan="15" class="msg">${st.cat==="CHG"?"지난 방문 이후 변동된 제품이 없습니다.":"조건에 맞는 제품이 없습니다. [필터 초기화]를 눌러 주세요."}</td></tr>`; V.s=V.e=0; return; }
   const thH=wrap.querySelector("thead").offsetHeight;
   const yOf=()=>anc?V.P[anc.i]+anc.f*(V.P[anc.i+1]-V.P[anc.i]):Math.max(0,wrap.scrollTop-thH);
   const y0=yOf(), y1=y0+wrap.clientHeight;
@@ -548,7 +547,7 @@ let byId=new Map();
 /* ── 🔔 변동 표시: 지난 방문 때 본 화면과 지금을 비교 ──
    - 마지막으로 본 내용은 브라우저에 저장(bc_snap). 같은 탭에서 새로고침해도 처음 비교 기준(bc_base)을 유지합니다.
    - 신규 제품 / 재고 상태 / 공급가·카드가·등재가 / 비고가 달라진 제품을 표시합니다. */
-let base=null, baseInit=false, chgOn=LS.get("bc_chg")!=="off", chgShow=false;   // chgShow: 변동사항 화면에서만 표 안에 변동 표시(▲▼ 등)를 그림
+let base=null, baseInit=false, chgOn=true, chgShow=false;   // chgShow: 변동사항 화면에서만 표 안에 변동 표시(▲▼ 등)를 그림
 const PRICE_KEYS=["공급가","카드가","등재가"];
 const hasChg=(i)=>chgShow&&!!i.chg;
 function snapNow(){ return {t:Date.now(), d:items.map(i=>[i.key,statusOf(i),i.공급가,i.카드가,i.등재가,i.비고])}; }
@@ -585,7 +584,7 @@ function chgSummary(){
 const pad2=(n)=>String(n).padStart(2,"0");
 const fmtT=(t)=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 function renderBar(){
-  const el=$("chgBar"); el.style.display=st.cat==="CHG"?"":"none"; if(st.cat!=="CHG") return;
+  const el=$("chgBar"); if(!el) return;   // 변동 안내 줄은 없앰 (왼쪽 [변동사항] 메뉴로 이동)
   if(!chgOn){ el.innerHTML=`<span class="cb-t">변동 표시가 꺼져 있습니다.</span><button class="btn" data-a="on">변동 표시 켜기</button>`; return; }
   if(!base){ el.innerHTML=`<span class="cb-t">📌 이전에 보신 기록이 없습니다. 지금 화면을 기록했으니 <b>다음 방문부터</b> 변동된 제품이 표시됩니다.</span><button class="btn" data-a="off">변동 표시 끄기</button>`; return; }
   const c=chgSummary();
@@ -846,7 +845,7 @@ function render(){
     $("tbody").innerHTML="";
     if(newView){ cardShown=CHUNK; wrap.scrollTop=0; }
     cardRows=rows; const n=Math.min(rows.length,cardShown);
-    $("cards").innerHTML = rows.length ? rows.slice(0,n).map(cardHtml).join("")+(n<rows.length?`<div class="msg" id="moreMark">아래로 내리면 더 보입니다…</div>`:"") : `<div class="msg">조건에 맞는 제품이 없습니다. [필터 초기화]를 눌러 주세요.</div>`;
+    $("cards").innerHTML = rows.length ? rows.slice(0,n).map(cardHtml).join("")+(n<rows.length?`<div class="msg" id="moreMark">아래로 내리면 더 보입니다…</div>`:"") : `<div class="msg">${st.cat==="CHG"?"지난 방문 이후 변동된 제품이 없습니다.":"조건에 맞는 제품이 없습니다. [필터 초기화]를 눌러 주세요."}</div>`;
     moreCards();
   }else{
     $("cards").innerHTML="";
@@ -972,7 +971,7 @@ $("wrapBox").addEventListener("change",ev=>{
   const r=ev.target.closest(".rc"); if(!r) return;
   r.checked?st.sel.add(r.dataset.id):st.sel.delete(r.dataset.id); render();
 });
-$("chgBar").addEventListener("click",ev=>{
+($("chgBar")||document.createElement("div")).addEventListener("click",ev=>{
   const b=ev.target.closest("[data-a]"); if(!b) return; const a=b.dataset.a;
   if(a==="ack") return ackChanges();
   if(a==="only") st.chgOnly=!st.chgOnly;
