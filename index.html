@@ -356,7 +356,7 @@
 
 <script>
 /* ════════════════ ▼▼ 설정 구역 (여기만 고치면 됩니다) ▼▼ ════════════════ */
-const VERSION = "V10.7 · 2026-12-30";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
+const VERSION = "V10.8 · 2026-12-31";          // 왼쪽 위에 표시되는 버전 (수정할 때마다 숫자를 바꿔 두면 반영 여부 확인이 쉽습니다)
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3OZmtgUSIHdcVFOqGNyWQBwBYj0jfrDfL3ahhcIhAumBs53o9r8Ac_MToyT5mvCKfLt48J11zEvv2/pub?gid=2038140596&single=true&output=csv";   // 구글 시트 게시 주소
 const AUTO_REFRESH_SEC = 60;                  // 자동 확인 주기(초). 거래처가 화면을 열어 두면 이 간격으로 시트를 다시 확인합니다
 const COMPANY = "(주)베이스캠프씨엔엠";          // 왼쪽 위 회사명
@@ -608,7 +608,7 @@ const CP_ICON='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" strok
 const stockHtml=(i)=>`${chgShow&&i.chg&&i.chg.st!==undefined?`<span class="was" title="이전 재고 상태">${esc(i.chg.st)}→</span>`:""}<span class="badge ${i.soldOut?"out":"in"}">${esc(i.soldOut?(i.tag||"품절"):"판매중")}</span>`;
 const nameHtml=(i,card)=>{
   const nw=chgShow&&i.chg&&i.chg.nw?'<span class="newb">NEW</span>':"";
-  const nm=`<span class="nm" title="${esc(i.제품명)}">${esc(i.표시)}</span>`;
+  const nm=`<span class="nm" title="${esc(i.다나와명&&i.다나와명!==i.제품명?i.다나와명+"\n(시트 제품명: "+i.제품명+")":i.제품명)}">${esc(i.표시)}</span>`;
   const cp=`<button class="cp" data-id="${esc(i.id)}" title="제품명 복사" aria-label="제품명 복사">${CP_ICON}</button>`;
   return card?nw+nm+cp:`<div class="nmw">${nw}${nm}${cp}</div>`;
 };
@@ -724,6 +724,7 @@ function applyRows(m){
     if(String(c[0]||"").trim().toUpperCase()!=="Y") continue;
     const disp=String(c[3]||"").split(/\r?\n/).map(l=>l.replace(/[ \t]+/g," ").trim()).filter(Boolean).join("\n");   // 시트에서 줄바꿈한 제품명은 그대로 두 줄로
     const name=disp.replace(/\n/g," ");
+    const dnm=String(c[14]||"").replace(/\s+/g," ").trim();   // O열: 다나와 제품명 (있으면 이 이름을 보여줌, 없으면 시트 제품명)
     if(!name) continue;
     const raw=String(c[1]||"").trim();
     const note=String(c[8]||"").trim();
@@ -734,7 +735,7 @@ function applyRows(m){
       id: r+"|"+name, order: items.length,
       카테고리: CAT_NAMES[raw.toUpperCase()]||CAT_NAMES[raw]||raw||"기타",
       제조사: String(c[2]||"").trim(),
-      제품명: name, 표시: disp, 비고: note,
+      제품명: name, 표시: (pcode&&dnm)?dnm:disp, 다나와명: pcode?dnm:"", 비고: note,
       soldOut, tag, stockRaw:sraw, disc: note.includes("단종"),
       재고: soldOut?0:1, 공급가:num(c[5]), 카드가:num(c[6]), 등재가:num(c[7]),
       pcode: pcode || ((String(c[10]||"").match(/pcode=(\d+)/i)||[])[1]||""),
@@ -803,7 +804,7 @@ function visibleRows(){
     (st.stock==="all"||(st.stock==="in"?!i.soldOut:i.soldOut)) &&
     (!st.onlySel||st.sel.has(i.id)) &&
     (!st.chgOnly||(chgOn&&!!i.chg)) &&
-    (!words.length || (h=>words.every(w=>h.includes(w)))([i.카테고리,i.제조사,i.제품명,i.비고,i.pcode,i.ncat].join(" ").replace(/\s+/g," ").toLowerCase()))
+    (!words.length || (h=>words.every(w=>h.includes(w)))([i.카테고리,i.제조사,i.제품명,i.다나와명,i.비고,i.pcode,i.ncat].join(" ").replace(/\s+/g," ").toLowerCase()))
   );
   if(st.sortKey&&st.sortDir){
     const k=st.sortKey, d=st.sortDir===1?1:-1;
@@ -863,7 +864,7 @@ const hc=new Set((()=>{ try{ const a=JSON.parse(LS.get(HC_KEY)||"[]"); return Ar
 const XALL=[
   {pk:"카테고리",h:"카테고리",v:i=>i.카테고리},
   {pk:"제조사",h:"제조사",v:i=>i.제조사},
-  {pk:"제품명",h:"제품명",v:i=>i.제품명},
+  {pk:"제품명",h:"제품명",v:i=>i.표시.replace(/\n/g," ")},
   {pk:"재고",h:"재고",v:statusOf},
   {pk:"공급가",h:"공급가",v:i=>i.공급가,n:1,s:"공급가"},
   {pk:"카드가",h:"카드가",v:i=>i.카드가,n:1,s:"카드가"},
@@ -962,7 +963,7 @@ $("wrapBox").addEventListener("click",async ev=>{
   const c=ev.target.closest(".cp");
   if(c){
     const it=byId.get(c.dataset.id); if(!it) return;
-    const ok=await copyText(it.제품명);
+    const ok=await copyText(it.표시.replace(/\n/g," "));
     c.classList.toggle("done",ok); c.textContent=ok?"✓":"!"; c.title=ok?"복사됨":"복사 실패 - 직접 선택해서 복사해 주세요";
     setTimeout(()=>{ c.classList.remove("done"); c.innerHTML=CP_ICON; c.title="제품명 복사"; },1200);
   }
